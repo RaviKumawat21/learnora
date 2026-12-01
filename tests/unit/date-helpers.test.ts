@@ -5,6 +5,7 @@ import {
   formatMinutesLabel,
   formatTime12h,
   getLocalDateString,
+  getTimeOfDayGreeting,
   normalizeTimeHHMM,
   shiftDateString,
 } from "@/lib/date/local-date";
@@ -59,5 +60,12 @@ describe("date and duration helpers", () => {
       "2026-12-02",
     );
     expect(streakBeforeTodayStarts).toBe(2);
+  });
+
+  it("computes time-of-day greeting in the user's IANA timezone", () => {
+    // 03:00 UTC is 08:30 IST (morning) and 22:00 prev day EST (evening)
+    const sample = new Date("2026-12-02T03:00:00.000Z");
+    expect(getTimeOfDayGreeting("Asia/Kolkata", sample)).toBe("Good morning");
+    expect(getTimeOfDayGreeting("America/New_York", sample)).toBe("Good evening");
   });
 });

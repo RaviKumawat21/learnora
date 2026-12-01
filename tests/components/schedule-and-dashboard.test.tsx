@@ -201,7 +201,7 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
     );
   });
 
-  it("shows live Dashboard totals, streak, and planned study blocks", async () => {
+  it("shows personalized greeting, 4 KPI cards, timeline, active session highlight, and weekly empty state", async () => {
     vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
     vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([
       {
@@ -215,26 +215,29 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
         learning_target: "Diagonalization proofs",
         learning_resources: "Gilbert Strang Ch. 6",
         planned_minutes: 60,
-        actual_minutes: 60,
-        focus_score: 5,
-        status: "done",
-        started_at: null,
+        actual_minutes: 30,
+        focus_score: null,
+        status: "in_progress",
+        started_at: new Date(Date.now() - 25 * 60000).toISOString(),
         ended_at: null,
         created_at: "",
         updated_at: "",
       },
     ]);
     vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([
-      { session_date: "2026-12-02", status: "done", actual_minutes: 60 },
       { session_date: "2026-12-01", status: "done", actual_minutes: 45 },
+      { session_date: "2026-11-30", status: "done", actual_minutes: 60 },
     ]);
 
     renderProtectedApp(["/"]);
 
-    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
-    expect(await screen.findByText("Linear Algebra")).toBeInTheDocument();
-    expect(
-      screen.getByText((_, node) => node?.tagName === "P" && node.textContent === "1 / 1"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Good (morning|afternoon|evening), Ravi/i)).toBeInTheDocument();
+    expect(await screen.findByText("Active Session")).toBeInTheDocument();
+    expect(screen.getAllByText("Linear Algebra").length).toBeGreaterThan(0);
+    expect(screen.getByText("Completed Hours")).toBeInTheDocument();
+    expect(screen.getByText("Planned Hours")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.getByText("2 days")).toBeInTheDocument();
+    expect(screen.getByText("No study data recorded this week")).toBeInTheDocument();
   });
 });
