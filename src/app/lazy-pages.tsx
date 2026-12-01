@@ -10,3 +10,4 @@ export const RevisionPlannerPage = lazy(() => import("@/features/revisions/revis
 export const AnalyticsPage = lazy(() => import("@/features/analytics/analytics-page"));
 export const SchedulePage = lazy(() => import("@/features/schedule/schedule-page"));
 export const SettingsPage = lazy(() => import("@/features/settings/settings-page"));
+export const AuthPage = lazy(() => import("@/features/auth/auth-page"));

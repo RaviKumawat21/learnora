@@ -1,6 +1,8 @@
-import { Monitor, Moon, ShieldCheck, Sun } from "lucide-react";
+import { useState } from "react";
+import { LogOut, Monitor, Moon, ShieldCheck, Sun } from "lucide-react";
 import { PageHeader } from "@/components/feedback/page-shell";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/use-auth";
 import { type ThemePreference, useTheme } from "@/hooks/use-theme";
 
 const THEME_MODES: readonly {
@@ -31,13 +33,25 @@ const THEME_MODES: readonly {
 
 export default function SettingsPage() {
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const { user, profile, signOut } = useAuth();
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSignOutError(null);
+    setIsSigningOut(true);
+    const result = await signOut();
+    if (result.error) {
+      setSignOutError(result.error);
+      setIsSigningOut(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Settings"
         description="Manage appearance, timezone, account security, and data export preferences."
-        badgeText="Phase 1 Active"
       />
 
       <section
@@ -86,21 +100,48 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-5 shadow-2xs">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+      <section
+        aria-labelledby="account-heading"
+        className="rounded-xl border border-border bg-card p-5 shadow-2xs"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <h2 id="account-heading" className="text-base font-semibold tracking-tight">
+                Account &amp; Session
+              </h2>
+              <p className="text-sm text-foreground">
+                {profile?.full_name?.trim() || "LearnFlow Member"}
+              </p>
+              {user?.email && <p className="text-xs text-muted-foreground">{user.email}</p>}
+              <p className="text-xs text-muted-foreground">
+                Timezone:{" "}
+                <span className="font-medium text-foreground">
+                  {profile?.timezone ?? "Asia/Kolkata"}
+                </span>
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-base font-semibold tracking-tight">
-              Account, Timezone &amp; Data Export
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Profile timezone configuration (`Asia/Kolkata` or any IANA zone), Supabase Auth
-              session management, and JSON/CSV data export will be connected in Phases 2 and 7.
-            </p>
-          </div>
+
+          <Button
+            variant="outline"
+            onClick={() => void handleSignOut()}
+            disabled={isSigningOut}
+            className="self-start"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span>{isSigningOut ? "Signing out..." : "Sign Out"}</span>
+          </Button>
         </div>
+
+        {signOutError && (
+          <p role="alert" className="mt-3 text-xs text-destructive">
+            {signOutError}
+          </p>
+        )}
       </section>
     </div>
   );

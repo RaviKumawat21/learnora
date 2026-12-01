@@ -55,7 +55,7 @@ tests/
 ## Implementation Roadmap Checklist
 
 - [x] **Phase 1 — Foundation:** Vite + React + TypeScript, Tailwind CSS + accessible UI primitives, lazy routing, light/dark/system theme support, responsive desktop/tablet/mobile shell, ESLint + Prettier, and Vitest foundation tests.
-- [ ] **Phase 2 — Supabase & Authentication:** Schema migrations, RLS policies, typed Supabase client, sign-up/sign-in/sign-out, and protected routes.
+- [x] **Phase 2 — Supabase & Authentication:** Schema migrations, RLS policies, typed Supabase client, sign-up/sign-in/sign-out, and protected routes.
 - [ ] **Phase 3 — Dashboard & Schedule:** Editable daily timetable slots, today's planned blocks, session statuses, and summary queries.
 - [ ] **Phase 4 — Learning Journal & Doubts:** Full CRUD for study sessions, learning notes, and doubts with search, filters, and pagination.
 - [ ] **Phase 5 — Revision & Analytics:** Manual revision planner and Recharts study analytics.

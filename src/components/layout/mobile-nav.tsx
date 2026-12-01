@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { MoreHorizontal, Plus } from "lucide-react";
+import { LogOut, MoreHorizontal, Plus } from "lucide-react";
 import {
   MOBILE_MORE_NAV_ITEMS,
   MOBILE_PRIMARY_NAV_ITEMS,
@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAuth } from "@/features/auth/use-auth";
 import { cn } from "@/lib/utils";
 
 interface MobileNavProps {
@@ -23,6 +24,7 @@ interface MobileNavProps {
  */
 export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const { signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -118,6 +120,18 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                void signOut();
+              }}
+              className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-xl border border-border px-3.5 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 cursor-pointer"
+            >
+              <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </DialogContent>
       </Dialog>

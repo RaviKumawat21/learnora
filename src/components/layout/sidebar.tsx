@@ -1,7 +1,8 @@
 import { NavLink } from "react-router-dom";
-import { GraduationCap, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { GraduationCap, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { NAV_ITEMS } from "@/components/layout/navigation-config";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/use-auth";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -20,6 +21,9 @@ export function Sidebar({
   onNavigate,
   className,
 }: SidebarProps) {
+  const { user, profile, signOut } = useAuth();
+  const displayName = profile?.full_name?.trim() || user?.email || "Account";
+
   return (
     <aside
       aria-label="Primary sidebar navigation"
@@ -108,11 +112,23 @@ export function Sidebar({
 
       {!collapsed && (
         <div className="border-t border-border p-4">
-          <div className="rounded-lg bg-secondary/70 px-3 py-2.5">
-            <p className="text-xs font-medium text-foreground">Phase 1 · Foundation</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Responsive shell ready. Supabase sync starts in Phase 2.
-            </p>
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/70 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-foreground">{displayName}</p>
+              {user?.email && (
+                <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              title="Sign out"
+              className="h-9 w-9 shrink-0"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </Button>
           </div>
         </div>
       )}
