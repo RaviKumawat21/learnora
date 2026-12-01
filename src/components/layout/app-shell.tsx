@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { GraduationCap, Menu, Plus } from "lucide-react";
+import { PwaUpdateBanner } from "@/components/feedback/pwa-update-banner";
+import { SyncStatusBanner } from "@/components/feedback/sync-status-banner";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NAV_ITEMS } from "@/components/layout/navigation-config";
 import { QuickAddDialog } from "@/components/layout/quick-add-dialog";
@@ -110,6 +112,8 @@ export function AppShell() {
           id="main-content"
           className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8"
         >
+          <PwaUpdateBanner />
+          <SyncStatusBanner />
           <Outlet />
         </main>
       </div>
