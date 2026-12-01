@@ -12,7 +12,7 @@ function readStoredTheme(): ThemePreference {
   } catch {
     // Ignore storage read errors in restricted environments.
   }
-  return "system";
+  return "dark";
 }
 
 function getSystemTheme(): ResolvedTheme {

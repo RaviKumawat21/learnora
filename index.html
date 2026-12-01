@@ -19,7 +19,7 @@
           var stored = localStorage.getItem("learnflow-theme");
           var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           var resolved =
-            stored === "dark" || (stored !== "light" && prefersDark) ? "dark" : "light";
+            stored === "light" ? "light" : stored === "system" && !prefersDark ? "light" : "dark";
           if (resolved === "dark") {
             document.documentElement.classList.add("dark");
           }
