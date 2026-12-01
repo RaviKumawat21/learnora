@@ -57,7 +57,7 @@ tests/
 - [x] **Phase 1 — Foundation:** Vite + React + TypeScript, Tailwind CSS + accessible UI primitives, lazy routing, light/dark/system theme support, responsive desktop/tablet/mobile shell, ESLint + Prettier, and Vitest foundation tests.
 - [x] **Phase 2 — Supabase & Authentication:** Schema migrations, RLS policies, typed Supabase client, sign-up/sign-in/sign-out, and protected routes.
 - [x] **Phase 3 — Dashboard & Schedule:** Editable daily timetable slots, today's planned blocks, session statuses, and summary queries.
-- [ ] **Phase 4 — Learning Journal & Doubts:** Full CRUD for study sessions, learning notes, and doubts with search, filters, and pagination.
+- [x] **Phase 4 — Learning Journal & Doubts:** Full CRUD for study sessions, learning notes, and doubts with search, filters, and pagination.
 - [ ] **Phase 5 — Revision & Analytics:** Manual revision planner and Recharts study analytics.
 - [ ] **Phase 6 — Offline & PWA:** Web app manifest, service worker, IndexedDB drafts, and safe synchronization queue.
 - [ ] **Phase 7 — Production:** Cloudflare Pages deployment, production migrations, RLS verification, Lighthouse audit, and data export/recovery docs.
