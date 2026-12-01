@@ -177,3 +177,31 @@ export function computeElapsedMinutesSince(startedAt: string, nowMs: number = Da
   }
   return Math.round((nowMs - startMs) / 60000);
 }
+
+/**
+ * Returns a localized time-of-day greeting ("Good morning", "Good afternoon", or "Good evening")
+ * resolved in the user's configured IANA timezone.
+ */
+export function getTimeOfDayGreeting(
+  timezone: string = DEFAULT_TIMEZONE,
+  referenceDate: Date = new Date(),
+): string {
+  let hour = referenceDate.getHours();
+  try {
+    const hourStr = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      hour: "numeric",
+      hour12: false,
+    }).format(referenceDate);
+    const parsed = Number(hourStr);
+    if (!Number.isNaN(parsed)) {
+      hour = parsed % 24;
+    }
+  } catch {
+    // Fall back to system hour when timezone is invalid.
+  }
+
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
