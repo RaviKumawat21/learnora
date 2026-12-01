@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
+  BookOpen,
   CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
   Clock,
   FastForward,
+  HelpCircle,
   Pause,
   Pencil,
   Play,
@@ -390,6 +392,23 @@ export default function TodayStudyPage() {
                     </>
                   )}
 
+                  {item.session && (
+                    <>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={`/journal?new=1&sessionId=${item.session.id}`}>
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Note</span>
+                        </Link>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={`/doubts?new=1&sessionId=${item.session.id}`}>
+                          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Doubt</span>
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+
                   <Button
                     size="sm"
                     variant="outline"
@@ -400,7 +419,7 @@ export default function TodayStudyPage() {
                     <span>Edit</span>
                   </Button>
 
-                  {!item.slot && item.session && (
+                  {item.session && (
                     <Button
                       size="icon"
                       variant="outline"
