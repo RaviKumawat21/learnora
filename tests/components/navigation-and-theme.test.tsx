@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
@@ -6,6 +7,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/app/theme-provider";
 import { routeConfig } from "@/app/router";
 import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
+import * as dashboardApi from "@/features/dashboard/dashboard-api";
+import * as scheduleApi from "@/features/schedule/schedule-api";
+import * as sessionsApi from "@/features/study-sessions/sessions-api";
 
 const mockUser = { id: "user-test-1", email: "test@learnflow.app" } as User;
 const mockAuthValue: AuthContextValue = {
@@ -30,13 +34,16 @@ const mockAuthValue: AuthContextValue = {
 };
 
 function renderApp(initialEntries: string[] = ["/"]) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const memoryRouter = createMemoryRouter(routeConfig, { initialEntries });
   return render(
-    <ThemeProvider>
-      <AuthContext.Provider value={mockAuthValue}>
-        <RouterProvider router={memoryRouter} />
-      </AuthContext.Provider>
-    </ThemeProvider>,
+    <QueryClientProvider client={qc}>
+      <ThemeProvider>
+        <AuthContext.Provider value={mockAuthValue}>
+          <RouterProvider router={memoryRouter} />
+        </AuthContext.Provider>
+      </ThemeProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -45,6 +52,12 @@ describe("Navigation and theme controls", () => {
     window.localStorage.clear();
     document.documentElement.classList.remove("dark");
     document.documentElement.style.colorScheme = "";
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue([]);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchWeeklyStudySessions").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchRecentNotesPreview").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchUpcomingRevisionsPreview").mockResolvedValue([]);
   });
 
   it("renders all primary desktop navigation routes and navigates cleanly", async () => {

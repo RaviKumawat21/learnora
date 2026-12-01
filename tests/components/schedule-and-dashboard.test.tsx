@@ -1,0 +1,214 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
+import type { Session, User } from "@supabase/supabase-js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ThemeProvider } from "@/app/theme-provider";
+import { routeConfig } from "@/app/router";
+import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
+import * as dashboardApi from "@/features/dashboard/dashboard-api";
+import * as scheduleApi from "@/features/schedule/schedule-api";
+import * as sessionsApi from "@/features/study-sessions/sessions-api";
+import type { ScheduleSlotRow, StudySessionRow } from "@/types/database";
+
+const sampleSlots: ScheduleSlotRow[] = [
+  {
+    id: "slot-1",
+    user_id: "user-1",
+    start_time: "07:00:00",
+    end_time: "08:00:00",
+    activity: "Study / mental exercise",
+    activity_type: "study",
+    is_active: true,
+    sort_order: 1,
+    created_at: "2026-12-02T00:00:00Z",
+    updated_at: "2026-12-02T00:00:00Z",
+  },
+  {
+    id: "slot-2",
+    user_id: "user-1",
+    start_time: "08:00:00",
+    end_time: "09:00:00",
+    activity: "Running + Pranayama",
+    activity_type: "wellness",
+    is_active: true,
+    sort_order: 2,
+    created_at: "2026-12-02T00:00:00Z",
+    updated_at: "2026-12-02T00:00:00Z",
+  },
+];
+
+function makeAuthValue(): AuthContextValue {
+  const user = { id: "user-1", email: "ravi@example.com" } as User;
+  return {
+    session: { user } as Session,
+    user,
+    profile: {
+      id: "user-1",
+      full_name: "Ravi Kumawat",
+      avatar_url: null,
+      timezone: "Asia/Kolkata",
+      created_at: "2026-12-02T00:00:00Z",
+      updated_at: "2026-12-02T00:00:00Z",
+    },
+    isLoading: false,
+    isConfigured: true,
+    configError: null,
+    signIn: vi.fn(async () => ({ error: null })),
+    signUp: vi.fn(async () => ({ error: null })),
+    signOut: vi.fn(async () => ({ error: null })),
+    requestPasswordReset: vi.fn(async () => ({ error: null })),
+    refreshProfile: vi.fn(async () => {}),
+  };
+}
+
+function renderProtectedApp(initialEntries: string[]) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const memoryRouter = createMemoryRouter(routeConfig, { initialEntries });
+
+  return render(
+    <QueryClientProvider client={qc}>
+      <ThemeProvider>
+        <AuthContext.Provider value={makeAuthValue()}>
+          <RouterProvider router={memoryRouter} />
+        </AuthContext.Provider>
+      </ThemeProvider>
+    </QueryClientProvider>,
+  );
+}
+
+describe("Schedule, Today's Study, and Dashboard integration", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchWeeklyStudySessions").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchRecentNotesPreview").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchUpcomingRevisionsPreview").mockResolvedValue([]);
+  });
+
+  it("displays database schedule slots and allows adding a new slot", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
+    const createSpy = vi.spyOn(scheduleApi, "createScheduleSlot").mockResolvedValue({
+      ...sampleSlots[0],
+      id: "slot-3",
+      start_time: "20:00:00",
+      end_time: "22:00:00",
+      activity: "Evening Revision",
+      sort_order: 3,
+    });
+
+    renderProtectedApp(["/schedule"]);
+
+    expect(await screen.findByText("Study / mental exercise")).toBeInTheDocument();
+    expect(screen.getByText("Running + Pranayama")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Add Slot/i }));
+    const dialog = await screen.findByRole("dialog", { name: "Add Schedule Slot" });
+
+    await user.clear(within(dialog).getByLabelText("Start Time"));
+    await user.type(within(dialog).getByLabelText("Start Time"), "20:00");
+    await user.clear(within(dialog).getByLabelText("End Time"));
+    await user.type(within(dialog).getByLabelText("End Time"), "22:00");
+    await user.type(within(dialog).getByLabelText("Activity Label"), "Evening Revision");
+    await user.click(within(dialog).getByRole("button", { name: "Add Slot" }));
+
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        activity: "Evening Revision",
+        start_time: "20:00",
+        end_time: "22:00",
+      }),
+    );
+  });
+
+  it("shows empty schedule state and loads default timetable on demand", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue([]);
+    const seedSpy = vi
+      .spyOn(scheduleApi, "seedDefaultScheduleSlots")
+      .mockResolvedValue(sampleSlots);
+
+    renderProtectedApp(["/schedule"]);
+
+    expect(await screen.findByText("No schedule slots yet")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Load Default Timetable" }));
+    expect(seedSpy).toHaveBeenCalledWith({ userId: "user-1", replaceExisting: false });
+  });
+
+  it("renders Today's Study blocks and allows starting a session", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([]);
+    const createSessionSpy = vi.spyOn(sessionsApi, "createStudySession").mockResolvedValue({
+      id: "sess-1",
+      user_id: "user-1",
+      session_date: "2026-12-02",
+      start_time: "07:00",
+      end_time: "08:00",
+      subject: "Study / mental exercise",
+      topic: "",
+      planned_minutes: 60,
+      actual_minutes: 0,
+      focus_score: null,
+      status: "in_progress",
+      started_at: "2026-12-02T01:30:00Z",
+      ended_at: null,
+      created_at: "",
+      updated_at: "",
+    } satisfies StudySessionRow);
+
+    renderProtectedApp(["/today"]);
+
+    expect(await screen.findByText("Study / mental exercise")).toBeInTheDocument();
+    expect(screen.getByText("Excluded from focused study time")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(createSessionSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        status: "in_progress",
+        planned_minutes: 60,
+      }),
+    );
+  });
+
+  it("shows live Dashboard totals, streak, and planned study blocks", async () => {
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([
+      {
+        id: "sess-1",
+        user_id: "user-1",
+        session_date: "2026-12-02",
+        start_time: "07:00:00",
+        end_time: "08:00:00",
+        subject: "Linear Algebra",
+        topic: "Eigenvalues",
+        planned_minutes: 60,
+        actual_minutes: 60,
+        focus_score: 5,
+        status: "done",
+        started_at: null,
+        ended_at: null,
+        created_at: "",
+        updated_at: "",
+      },
+    ]);
+    vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([
+      { session_date: "2026-12-02", status: "done", actual_minutes: 60 },
+      { session_date: "2026-12-01", status: "done", actual_minutes: 45 },
+    ]);
+
+    renderProtectedApp(["/"]);
+
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(await screen.findByText("Linear Algebra")).toBeInTheDocument();
+    expect(
+      screen.getByText((_, node) => node?.tagName === "P" && node.textContent === "1 / 1"),
+    ).toBeInTheDocument();
+  });
+});

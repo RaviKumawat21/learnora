@@ -1,11 +1,15 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import type { Session, User } from "@supabase/supabase-js";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/app/theme-provider";
 import { routeConfig } from "@/app/router";
 import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
+import * as dashboardApi from "@/features/dashboard/dashboard-api";
+import * as scheduleApi from "@/features/schedule/schedule-api";
+import * as sessionsApi from "@/features/study-sessions/sessions-api";
 
 function makeAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
@@ -25,17 +29,28 @@ function makeAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContextVa
 }
 
 function renderWithAuth(authValue: AuthContextValue, initialEntries: string[]) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const memoryRouter = createMemoryRouter(routeConfig, { initialEntries });
   return render(
-    <ThemeProvider>
-      <AuthContext.Provider value={authValue}>
-        <RouterProvider router={memoryRouter} />
-      </AuthContext.Provider>
-    </ThemeProvider>,
+    <QueryClientProvider client={qc}>
+      <ThemeProvider>
+        <AuthContext.Provider value={authValue}>
+          <RouterProvider router={memoryRouter} />
+        </AuthContext.Provider>
+      </ThemeProvider>
+    </QueryClientProvider>,
   );
 }
 
 describe("Authentication and protected routes", () => {
+  beforeEach(() => {
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue([]);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchWeeklyStudySessions").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchRecentNotesPreview").mockResolvedValue([]);
+    vi.spyOn(dashboardApi, "fetchUpcomingRevisionsPreview").mockResolvedValue([]);
+  });
   it("redirects unauthenticated users from protected routes to /auth", async () => {
     renderWithAuth(makeAuthValue(), ["/journal"]);
     expect(
