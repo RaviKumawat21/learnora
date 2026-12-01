@@ -1,16 +1,42 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
-import { AppProviders } from "@/app/providers";
+import type { Session, User } from "@supabase/supabase-js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ThemeProvider } from "@/app/theme-provider";
 import { routeConfig } from "@/app/router";
+import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
+
+const mockUser = { id: "user-test-1", email: "test@learnflow.app" } as User;
+const mockAuthValue: AuthContextValue = {
+  session: { user: mockUser } as Session,
+  user: mockUser,
+  profile: {
+    id: "user-test-1",
+    full_name: "Test Learner",
+    avatar_url: null,
+    timezone: "Asia/Kolkata",
+    created_at: "2026-12-02T00:00:00Z",
+    updated_at: "2026-12-02T00:00:00Z",
+  },
+  isLoading: false,
+  isConfigured: true,
+  configError: null,
+  signIn: vi.fn(async () => ({ error: null })),
+  signUp: vi.fn(async () => ({ error: null })),
+  signOut: vi.fn(async () => ({ error: null })),
+  requestPasswordReset: vi.fn(async () => ({ error: null })),
+  refreshProfile: vi.fn(async () => {}),
+};
 
 function renderApp(initialEntries: string[] = ["/"]) {
   const memoryRouter = createMemoryRouter(routeConfig, { initialEntries });
   return render(
-    <AppProviders>
-      <RouterProvider router={memoryRouter} />
-    </AppProviders>,
+    <ThemeProvider>
+      <AuthContext.Provider value={mockAuthValue}>
+        <RouterProvider router={memoryRouter} />
+      </AuthContext.Provider>
+    </ThemeProvider>,
   );
 }
 
