@@ -40,6 +40,8 @@ export function useStudySessionMutations(sessionDate: string) {
       end_time: string;
       subject: string;
       topic: string;
+      learning_target?: string;
+      learning_resources?: string;
       planned_minutes: number;
       actual_minutes: number;
       focus_score: number | null;
@@ -67,6 +69,8 @@ export function useStudySessionMutations(sessionDate: string) {
           | "end_time"
           | "subject"
           | "topic"
+          | "learning_target"
+          | "learning_resources"
           | "planned_minutes"
           | "actual_minutes"
           | "focus_score"
@@ -142,10 +146,51 @@ export function useStudySessionMutations(sessionDate: string) {
     onSuccess: invalidateSessionQueries,
   });
 
+  const saveGoalAndResources = useMutation({
+    mutationFn: ({
+      item,
+      learning_target,
+      learning_resources,
+    }: {
+      item: DailyPlanItem;
+      learning_target: string;
+      learning_resources: string;
+    }) => {
+      if (!user) throw new Error("You must be signed in.");
+      if (item.session) {
+        return updateStudySession({
+          id: item.session.id,
+          userId: user.id,
+          updates: {
+            learning_target: learning_target.trim(),
+            learning_resources: learning_resources.trim(),
+          },
+        });
+      }
+
+      return createStudySession({
+        userId: user.id,
+        session_date: sessionDate,
+        start_time: item.startTime,
+        end_time: item.endTime,
+        subject: item.slot?.activity ?? item.title,
+        topic: "",
+        learning_target: learning_target.trim(),
+        learning_resources: learning_resources.trim(),
+        planned_minutes: item.plannedMinutes,
+        actual_minutes: 0,
+        focus_score: null,
+        status: item.status,
+      });
+    },
+    onSuccess: invalidateSessionQueries,
+  });
+
   return {
     createSession,
     updateSession,
     removeSession,
     transitionStatus,
+    saveGoalAndResources,
   };
 }

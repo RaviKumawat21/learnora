@@ -9,6 +9,18 @@ export const studySessionSchema = z
     end_time: z.string().regex(hhmmRegex, "Use valid HH:MM time."),
     subject: z.string().trim().max(100, "Subject must be 100 characters or fewer."),
     topic: z.string().trim().max(160, "Topic must be 160 characters or fewer."),
+    learning_target: z
+      .string()
+      .trim()
+      .max(300, "Target to learn must be 300 characters or fewer.")
+      .optional()
+      .default(""),
+    learning_resources: z
+      .string()
+      .trim()
+      .max(500, "Learning resources must be 500 characters or fewer.")
+      .optional()
+      .default(""),
     planned_minutes: z.coerce
       .number()
       .int("Planned minutes must be a whole number.")

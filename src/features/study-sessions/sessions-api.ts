@@ -3,7 +3,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import type { ScheduleSlotRow, SessionStatus, StudySessionRow } from "@/types/database";
 
 const SESSION_COLUMNS =
-  "id, user_id, session_date, start_time, end_time, subject, topic, planned_minutes, actual_minutes, focus_score, status, started_at, ended_at, created_at, updated_at";
+  "id, user_id, session_date, start_time, end_time, subject, topic, learning_target, learning_resources, planned_minutes, actual_minutes, focus_score, status, started_at, ended_at, created_at, updated_at";
 
 export interface DailyPlanItem {
   key: string;
@@ -148,6 +148,8 @@ export async function createStudySession(params: {
   end_time: string;
   subject: string;
   topic: string;
+  learning_target?: string;
+  learning_resources?: string;
   planned_minutes: number;
   actual_minutes: number;
   focus_score: number | null;
@@ -165,6 +167,8 @@ export async function createStudySession(params: {
       end_time: params.end_time,
       subject: params.subject,
       topic: params.topic,
+      learning_target: params.learning_target ?? "",
+      learning_resources: params.learning_resources ?? "",
       planned_minutes: params.planned_minutes,
       actual_minutes: params.actual_minutes,
       focus_score: params.focus_score,
@@ -191,6 +195,8 @@ export async function updateStudySession(params: {
       | "end_time"
       | "subject"
       | "topic"
+      | "learning_target"
+      | "learning_resources"
       | "planned_minutes"
       | "actual_minutes"
       | "focus_score"

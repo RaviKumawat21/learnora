@@ -284,6 +284,11 @@ export default function DashboardPage() {
                     <p className="truncate text-sm font-medium text-foreground">
                       {item.session?.subject || item.title}
                     </p>
+                    {item.session?.learning_target && (
+                      <p className="truncate text-xs text-muted-foreground">
+                        Target: {item.session.learning_target}
+                      </p>
+                    )}
                   </div>
                   <SessionStatusBadge status={item.status} />
                 </li>

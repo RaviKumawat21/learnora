@@ -26,6 +26,8 @@ export interface SessionDialogDraft {
   end_time: string;
   subject: string;
   topic: string;
+  learning_target: string;
+  learning_resources: string;
   planned_minutes: number;
   actual_minutes: number;
   focus_score: number | null;
@@ -59,6 +61,8 @@ export function StudySessionDialog({
       end_time: "10:00",
       subject: "",
       topic: "",
+      learning_target: "",
+      learning_resources: "",
       planned_minutes: 60,
       actual_minutes: 0,
       focus_score: "",
@@ -73,6 +77,8 @@ export function StudySessionDialog({
       end_time: normalizeTimeHHMM(draft.end_time),
       subject: draft.subject,
       topic: draft.topic,
+      learning_target: draft.learning_target,
+      learning_resources: draft.learning_resources,
       planned_minutes: draft.planned_minutes,
       actual_minutes: draft.actual_minutes,
       focus_score: draft.focus_score ?? "",
@@ -165,6 +171,36 @@ export function StudySessionDialog({
                 <p className="text-xs text-destructive">{form.formState.errors.topic.message}</p>
               )}
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="session-target">Target to Learn</Label>
+            <Input
+              id="session-target"
+              placeholder="e.g., Finish chapter 4 + solve 5 problems"
+              aria-invalid={Boolean(form.formState.errors.learning_target)}
+              {...form.register("learning_target")}
+            />
+            {form.formState.errors.learning_target && (
+              <p className="text-xs text-destructive">
+                {form.formState.errors.learning_target.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="session-resources">Learning Resources</Label>
+            <Input
+              id="session-resources"
+              placeholder="e.g., Official docs URL, textbook ch.4, YouTube lecture"
+              aria-invalid={Boolean(form.formState.errors.learning_resources)}
+              {...form.register("learning_resources")}
+            />
+            {form.formState.errors.learning_resources && (
+              <p className="text-xs text-destructive">
+                {form.formState.errors.learning_resources.message}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
