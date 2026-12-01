@@ -1,0 +1,9 @@
+-- Optional development seed template.
+-- Note: New users automatically receive a profile and the default 11 timetable slots
+-- via the `on_auth_user_created` trigger in `0001_initial_schema.sql`.
+--
+-- To verify default slots for an existing user in SQL Editor, replace <USER_UUID>:
+-- select start_time, end_time, activity, activity_type, sort_order
+-- from public.schedule_slots
+-- where user_id = '<USER_UUID>'
+-- order by sort_order;
