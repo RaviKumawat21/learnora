@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import type { Session, User } from "@supabase/supabase-js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/app/theme-provider";
 import { routeConfig } from "@/app/router";
 import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
@@ -102,6 +102,11 @@ function renderPage(initialEntries: string[]) {
 }
 
 describe("Learning Journal and Doubts flows", () => {
+  beforeAll(async () => {
+    await import("@/features/learning-notes/learning-journal-page");
+    await import("@/features/doubts/doubts-page");
+  });
+
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(notesApi, "fetchSessionOptionsForLinking").mockResolvedValue(sampleSessions);
