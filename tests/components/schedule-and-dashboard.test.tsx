@@ -152,6 +152,8 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
       end_time: "08:00",
       subject: "Study / mental exercise",
       topic: "",
+      learning_target: "",
+      learning_resources: "",
       planned_minutes: 60,
       actual_minutes: 0,
       focus_score: null,
@@ -166,6 +168,28 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
 
     expect(await screen.findByText("Study / mental exercise")).toBeInTheDocument();
     expect(screen.getByText("Excluded from focused study time")).toBeInTheDocument();
+
+    // Save inline target to learn & learning resources right on the session block
+    await user.type(
+      screen.getByLabelText("Target to learn for Study / mental exercise"),
+      "Master B-Tree splits",
+    );
+    await user.type(
+      screen.getByLabelText("Learning resources for Study / mental exercise"),
+      "https://www.postgresql.org/docs/",
+    );
+    expect(
+      screen.getByRole("link", { name: "Open resource link for Study / mental exercise" }),
+    ).toHaveAttribute("href", "https://www.postgresql.org/docs/");
+
+    await user.click(screen.getByRole("button", { name: "Save Goal" }));
+    expect(createSessionSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        learning_target: "Master B-Tree splits",
+        learning_resources: "https://www.postgresql.org/docs/",
+      }),
+    );
 
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(createSessionSpy).toHaveBeenCalledWith(
@@ -188,6 +212,8 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
         end_time: "08:00:00",
         subject: "Linear Algebra",
         topic: "Eigenvalues",
+        learning_target: "Diagonalization proofs",
+        learning_resources: "Gilbert Strang Ch. 6",
         planned_minutes: 60,
         actual_minutes: 60,
         focus_score: 5,
