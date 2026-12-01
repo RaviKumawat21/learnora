@@ -1,0 +1,179 @@
+import { addDays, format, parseISO } from "date-fns";
+import type { SessionStatus } from "@/types/database";
+
+export const DEFAULT_TIMEZONE = "Asia/Kolkata";
+
+export const COMMON_TIMEZONES: readonly string[] = [
+  "Asia/Kolkata",
+  "UTC",
+  "Asia/Dubai",
+  "Asia/Singapore",
+  "Asia/Tokyo",
+  "Europe/London",
+  "Europe/Berlin",
+  "America/New_York",
+  "America/Chicago",
+  "America/Los_Angeles",
+  "Australia/Sydney",
+];
+
+/**
+ * Returns YYYY-MM-DD in the user's configured IANA timezone.
+ */
+export function getLocalDateString(
+  timezone: string = DEFAULT_TIMEZONE,
+  referenceDate: Date = new Date(),
+): string {
+  try {
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const parts = formatter.formatToParts(referenceDate);
+    const year = parts.find((p) => p.type === "year")?.value;
+    const month = parts.find((p) => p.type === "month")?.value;
+    const day = parts.find((p) => p.type === "day")?.value;
+    if (year && month && day) {
+      return `${year}-${month}-${day}`;
+    }
+  } catch {
+    // Fall back to system local date if timezone string is invalid.
+  }
+  return format(referenceDate, "yyyy-MM-dd");
+}
+
+/**
+ * Shifts a YYYY-MM-DD calendar date string by `deltaDays` days.
+ */
+export function shiftDateString(dateStr: string, deltaDays: number): string {
+  const parsed = parseISO(dateStr);
+  return format(addDays(parsed, deltaDays), "yyyy-MM-dd");
+}
+
+/**
+ * Formats a YYYY-MM-DD calendar date into a readable label such as "Wed, Dec 2, 2026".
+ */
+export function formatDisplayDate(dateStr: string): string {
+  return format(parseISO(dateStr), "EEE, MMM d, yyyy");
+}
+
+/**
+ * Normalizes PostgreSQL `time` values ("07:00:00" or "07:00") to "HH:MM".
+ */
+export function normalizeTimeHHMM(timeStr: string): string {
+  const parts = timeStr.trim().split(":");
+  if (parts.length < 2) {
+    return "00:00";
+  }
+  const hours = parts[0].padStart(2, "0");
+  const minutes = parts[1].padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Converts "HH:MM" or "HH:MM:SS" wall-clock time to 12-hour format (e.g., "7:00 AM").
+ */
+export function formatTime12h(timeStr: string): string {
+  const [hourRaw, minuteRaw] = normalizeTimeHHMM(timeStr).split(":");
+  const hour = Number(hourRaw);
+  const minute = Number(minuteRaw);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) {
+    return timeStr;
+  }
+  const period = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+/**
+ * Parses "HH:MM" into minutes since midnight. Returns NaN when malformed.
+ */
+export function timeToMinutes(timeStr: string): number {
+  const [hStr, mStr] = normalizeTimeHHMM(timeStr).split(":");
+  const hours = Number(hStr);
+  const minutes = Number(mStr);
+  if (
+    Number.isNaN(hours) ||
+    Number.isNaN(minutes) ||
+    hours < 0 ||
+    hours > 23 ||
+    minutes < 0 ||
+    minutes > 59
+  ) {
+    return Number.NaN;
+  }
+  return hours * 60 + minutes;
+}
+
+/**
+ * Computes planned duration in minutes between two wall-clock times. Returns 0 if end <= start.
+ */
+export function computeDurationMinutes(startTime: string, endTime: string): number {
+  const start = timeToMinutes(startTime);
+  const end = timeToMinutes(endTime);
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) {
+    return 0;
+  }
+  return end - start;
+}
+
+/**
+ * Formats a minute count cleanly, e.g. "0m", "45m", "2h", or "2h 30m".
+ */
+export function formatMinutesLabel(totalMinutes: number): string {
+  const safe = Math.max(0, Math.round(totalMinutes));
+  const hours = Math.floor(safe / 60);
+  const minutes = safe % 60;
+  if (hours === 0) {
+    return `${minutes}m`;
+  }
+  if (minutes === 0) {
+    return `${hours}h`;
+  }
+  return `${hours}h ${minutes}m`;
+}
+
+export interface StreakSessionSample {
+  session_date: string;
+  status: SessionStatus;
+  actual_minutes: number;
+}
+
+/**
+ * Calculates consecutive study days ending on `todayStr` (or yesterday if today has no logged work yet).
+ * A day qualifies if at least one session is `done` or (`partial` with `actual_minutes > 0`).
+ */
+export function calculateStudyStreak(
+  sessions: readonly StreakSessionSample[],
+  todayStr: string,
+): number {
+  const qualifyingDates = new Set<string>();
+  for (const session of sessions) {
+    if (session.status === "done" || (session.status === "partial" && session.actual_minutes > 0)) {
+      qualifyingDates.add(session.session_date);
+    }
+  }
+
+  let cursor = qualifyingDates.has(todayStr) ? todayStr : shiftDateString(todayStr, -1);
+  let streak = 0;
+
+  while (qualifyingDates.has(cursor)) {
+    streak += 1;
+    cursor = shiftDateString(cursor, -1);
+  }
+
+  return streak;
+}
+
+/**
+ * Computes elapsed whole minutes from an ISO timestamp up to `nowMs`.
+ */
+export function computeElapsedMinutesSince(startedAt: string, nowMs: number = Date.now()): number {
+  const startMs = new Date(startedAt).getTime();
+  if (Number.isNaN(startMs) || nowMs <= startMs) {
+    return 0;
+  }
+  return Math.round((nowMs - startMs) / 60000);
+}
