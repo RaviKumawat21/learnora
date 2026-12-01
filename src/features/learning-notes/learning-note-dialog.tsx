@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,6 +25,7 @@ import {
   type LearningNoteFormValues,
   learningNoteSchema,
 } from "@/lib/validation/learning-note";
+import { useLocalDraft } from "@/offline/use-local-draft";
 
 interface LearningNoteDialogProps {
   open: boolean;
@@ -33,7 +35,7 @@ interface LearningNoteDialogProps {
   sessionOptions: readonly SessionSummaryOption[];
   isSaving: boolean;
   errorMessage: string | null;
-  onSave: (values: LearningNoteFormValues) => Promise<void>;
+  onSave: (values: LearningNoteFormValues) => Promise<boolean>;
 }
 
 /**
@@ -83,6 +85,42 @@ export function LearningNoteDialog({
     }
   }, [open, initialNote, defaultSessionId, form]);
 
+  const { draftStatus, scheduleDraftSave, clearDraft } = useLocalDraft<LearningNoteFormInput>({
+    entity: "learning_note",
+    recordId: initialNote?.id ?? null,
+    open,
+    hasContent: (values) =>
+      Boolean(
+        values.title?.trim() ||
+        values.content?.trim() ||
+        values.key_takeaway?.trim() ||
+        values.example?.trim(),
+      ),
+    onRestore: (draft) => {
+      form.reset({
+        title: draft.title ?? "",
+        session_id: draft.session_id ?? defaultSessionId,
+        content: draft.content ?? "",
+        key_takeaway: draft.key_takeaway ?? "",
+        example: draft.example ?? "",
+      });
+    },
+  });
+
+  const watchedValues = useWatch({ control: form.control });
+
+  useEffect(() => {
+    if (!open || !form.formState.isDirty) return;
+    scheduleDraftSave(watchedValues as LearningNoteFormInput);
+  }, [form.formState.isDirty, open, scheduleDraftSave, watchedValues]);
+
+  async function handleFormSubmit(values: LearningNoteFormValues) {
+    const completed = await onSave(values);
+    if (completed) {
+      await clearDraft();
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent position="center" className="max-w-xl max-h-[90vh] overflow-y-auto">
@@ -91,6 +129,15 @@ export function LearningNoteDialog({
           <DialogDescription>
             Record the core concept, key takeaway, and an example in plain text.
           </DialogDescription>
+          {draftStatus !== "idle" && (
+            <div className="pt-1">
+              <Badge variant="outline">
+                {draftStatus === "saving_local" && "Saving locally..."}
+                {draftStatus === "saved_local" && "Draft saved locally (not on server)"}
+                {draftStatus === "restored" && "Restored local draft (not on server)"}
+              </Badge>
+            </div>
+          )}
         </DialogHeader>
 
         {errorMessage && (
@@ -102,7 +149,7 @@ export function LearningNoteDialog({
           </p>
         )}
 
-        <form onSubmit={form.handleSubmit(onSave)} noValidate className="mt-4 space-y-4">
+        <form onSubmit={form.handleSubmit(handleFormSubmit)} noValidate className="mt-4 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="note-title">Title</Label>
             <Input

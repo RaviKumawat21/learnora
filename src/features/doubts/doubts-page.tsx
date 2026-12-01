@@ -38,6 +38,8 @@ import { useDoubtMutations, useDoubts, useNoteLinkOptions } from "@/features/dou
 import { useSessionLinkOptions } from "@/features/learning-notes/use-notes";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { DoubtFormValues } from "@/lib/validation/doubt";
+import { isNetworkError } from "@/offline/sync-queue";
+import { useOptionalOfflineSync } from "@/offline/use-offline-sync";
 import { format, parseISO } from "date-fns";
 
 const STATUS_FILTERS: readonly { value: DoubtStatusFilter; label: string }[] = [
@@ -66,6 +68,7 @@ export default function DoubtsPage() {
   const [editingDoubt, setEditingDoubt] = useState<DoubtWithRelations | null>(null);
   const [doubtToDelete, setDoubtToDelete] = useState<DoubtWithRelations | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const offlineSync = useOptionalOfflineSync();
 
   const doubtsQuery = useDoubts({
     page,
@@ -123,8 +126,33 @@ export default function DoubtsPage() {
     }
   }
 
-  async function handleSaveDoubt(values: DoubtFormValues) {
+  async function handleSaveDoubt(values: DoubtFormValues): Promise<boolean> {
     setActionError(null);
+    const payload = {
+      session_id: values.session_id ? values.session_id : null,
+      learning_note_id: values.learning_note_id ? values.learning_note_id : null,
+      question: values.question,
+      explanation: values.explanation,
+      solution: values.solution,
+      status: values.status,
+    };
+
+    if (offlineSync && !offlineSync.isOnline) {
+      try {
+        await offlineSync.queueWrite({
+          entity: "doubt",
+          recordId: editingDoubt?.id ?? null,
+          payload,
+          expectedUpdatedAt: editingDoubt?.updated_at ?? null,
+        });
+        handleDialogOpenChange(false);
+        return true;
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : "Failed to queue doubt offline.");
+        return false;
+      }
+    }
+
     try {
       if (editingDoubt) {
         await editDoubt.mutateAsync({ id: editingDoubt.id, values });
@@ -133,8 +161,24 @@ export default function DoubtsPage() {
         setPage(1);
       }
       handleDialogOpenChange(false);
+      return true;
     } catch (err) {
+      if (offlineSync && isNetworkError(err)) {
+        try {
+          await offlineSync.queueWrite({
+            entity: "doubt",
+            recordId: editingDoubt?.id ?? null,
+            payload,
+            expectedUpdatedAt: editingDoubt?.updated_at ?? null,
+          });
+          handleDialogOpenChange(false);
+          return true;
+        } catch {
+          // Fall through to error alert
+        }
+      }
       setActionError(err instanceof Error ? err.message : "Failed to save doubt.");
+      return false;
     }
   }
 

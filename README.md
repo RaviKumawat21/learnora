@@ -59,5 +59,14 @@ tests/
 - [x] **Phase 3 — Dashboard & Schedule:** Editable daily timetable slots, today's planned blocks, session statuses, and summary queries.
 - [x] **Phase 4 — Learning Journal & Doubts:** Full CRUD for study sessions, learning notes, and doubts with search, filters, and pagination.
 - [x] **Phase 5 — Revision & Analytics:** Manual revision planner and Recharts study analytics.
-- [ ] **Phase 6 — Offline & PWA:** Web app manifest, service worker, IndexedDB drafts, and safe synchronization queue.
+- [x] **Phase 6 — Offline & PWA:** Web app manifest, service worker, IndexedDB drafts, and safe synchronization queue.
 - [ ] **Phase 7 — Production:** Cloudflare Pages deployment, production migrations, RLS verification, Lighthouse audit, and data export/recovery docs.
+
+## Offline & PWA Behavior
+
+- **App-shell caching only:** Static assets (`js`, `css`, `html`, `icons`, `manifest.webmanifest`) are cached by the Workbox service worker. All `*.supabase.co` API calls use `NetworkOnly` so private learning data is never placed in a public Cache Storage bucket.
+- **Local drafts & sync queue:** Unsaved Learning Notes and Doubts persist to IndexedDB (`learnflow-offline`). Offline writes receive a stable client-generated UUID and are synchronized with bounded exponential backoff and timestamp conflict detection (`updated_at`) when connectivity returns.
+- **Safe updates:** New builds prompt via an explicit **Reload to Update** banner instead of disrupting active typing.
+- **Platform PWA notes:**
+  - **Android Chrome / Desktop Chromium:** Supports native install prompt (`Install app`) and standalone display mode.
+  - **iOS Safari:** Requires manual installation via **Share → Add to Home Screen**. Safari may evict service worker caches after prolonged inactivity if the app is unused for several weeks, and background sync only runs while the app is open.

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +18,7 @@ import type { DoubtWithRelations, NoteLinkOption } from "@/features/doubts/doubt
 import type { SessionSummaryOption } from "@/features/learning-notes/notes-api";
 import { formatTime12h } from "@/lib/date/local-date";
 import { type DoubtFormInput, type DoubtFormValues, doubtSchema } from "@/lib/validation/doubt";
+import { useLocalDraft } from "@/offline/use-local-draft";
 
 interface DoubtDialogProps {
   open: boolean;
@@ -28,7 +30,7 @@ interface DoubtDialogProps {
   noteOptions: readonly NoteLinkOption[];
   isSaving: boolean;
   errorMessage: string | null;
-  onSave: (values: DoubtFormValues) => Promise<void>;
+  onSave: (values: DoubtFormValues) => Promise<boolean>;
 }
 
 /**
@@ -83,6 +85,38 @@ export function DoubtDialog({
     }
   }, [open, initialDoubt, defaultSessionId, defaultNoteId, form]);
 
+  const { draftStatus, scheduleDraftSave, clearDraft } = useLocalDraft<DoubtFormInput>({
+    entity: "doubt",
+    recordId: initialDoubt?.id ?? null,
+    open,
+    hasContent: (values) =>
+      Boolean(values.question?.trim() || values.explanation?.trim() || values.solution?.trim()),
+    onRestore: (draft) => {
+      form.reset({
+        question: draft.question ?? "",
+        session_id: draft.session_id ?? defaultSessionId,
+        learning_note_id: draft.learning_note_id ?? defaultNoteId,
+        status: draft.status ?? "open",
+        explanation: draft.explanation ?? "",
+        solution: draft.solution ?? "",
+      });
+    },
+  });
+
+  const watchedValues = useWatch({ control: form.control });
+
+  useEffect(() => {
+    if (!open || !form.formState.isDirty) return;
+    scheduleDraftSave(watchedValues as DoubtFormInput);
+  }, [form.formState.isDirty, open, scheduleDraftSave, watchedValues]);
+
+  async function handleFormSubmit(values: DoubtFormValues) {
+    const completed = await onSave(values);
+    if (completed) {
+      await clearDraft();
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent position="center" className="max-w-xl max-h-[90vh] overflow-y-auto">
@@ -91,6 +125,15 @@ export function DoubtDialog({
           <DialogDescription>
             Keep the original question intact and record your explanation or solution when resolved.
           </DialogDescription>
+          {draftStatus !== "idle" && (
+            <div className="pt-1">
+              <Badge variant="outline">
+                {draftStatus === "saving_local" && "Saving locally..."}
+                {draftStatus === "saved_local" && "Draft saved locally (not on server)"}
+                {draftStatus === "restored" && "Restored local draft (not on server)"}
+              </Badge>
+            </div>
+          )}
         </DialogHeader>
 
         {errorMessage && (
@@ -102,7 +145,7 @@ export function DoubtDialog({
           </p>
         )}
 
-        <form onSubmit={form.handleSubmit(onSave)} noValidate className="mt-4 space-y-4">
+        <form onSubmit={form.handleSubmit(handleFormSubmit)} noValidate className="mt-4 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="doubt-question">Question / Unclear Concept</Label>
             <Textarea

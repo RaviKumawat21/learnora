@@ -40,6 +40,8 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatTime12h } from "@/lib/date/local-date";
 import type { LearningNoteFormValues } from "@/lib/validation/learning-note";
+import { isNetworkError } from "@/offline/sync-queue";
+import { useOptionalOfflineSync } from "@/offline/use-offline-sync";
 import { format, parseISO } from "date-fns";
 
 export default function LearningJournalPage() {
@@ -62,6 +64,7 @@ export default function LearningJournalPage() {
   const [editingNote, setEditingNote] = useState<LearningNoteWithSession | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<LearningNoteWithSession | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const offlineSync = useOptionalOfflineSync();
 
   const notesQuery = useLearningNotes({
     page,
@@ -119,8 +122,32 @@ export default function LearningJournalPage() {
     }
   }
 
-  async function handleSaveNote(values: LearningNoteFormValues) {
+  async function handleSaveNote(values: LearningNoteFormValues): Promise<boolean> {
     setActionError(null);
+    const payload = {
+      session_id: values.session_id ? values.session_id : null,
+      title: values.title,
+      content: values.content,
+      key_takeaway: values.key_takeaway,
+      example: values.example,
+    };
+
+    if (offlineSync && !offlineSync.isOnline) {
+      try {
+        await offlineSync.queueWrite({
+          entity: "learning_note",
+          recordId: editingNote?.id ?? null,
+          payload,
+          expectedUpdatedAt: editingNote?.updated_at ?? null,
+        });
+        handleDialogOpenChange(false);
+        return true;
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : "Failed to save local draft.");
+        return false;
+      }
+    }
+
     try {
       if (editingNote) {
         await updateNote.mutateAsync({ id: editingNote.id, values });
@@ -129,8 +156,24 @@ export default function LearningJournalPage() {
         setPage(1);
       }
       handleDialogOpenChange(false);
+      return true;
     } catch (err) {
+      if (offlineSync && isNetworkError(err)) {
+        try {
+          await offlineSync.queueWrite({
+            entity: "learning_note",
+            recordId: editingNote?.id ?? null,
+            payload,
+            expectedUpdatedAt: editingNote?.updated_at ?? null,
+          });
+          handleDialogOpenChange(false);
+          return true;
+        } catch {
+          // Fall through to error alert
+        }
+      }
       setActionError(err instanceof Error ? err.message : "Failed to save learning note.");
+      return false;
     }
   }
 
