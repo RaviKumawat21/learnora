@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BookOpen,
   Calendar,
+  CheckSquare,
   HelpCircle,
   Pencil,
   Plus,
@@ -342,7 +343,15 @@ export default function LearningJournalPage() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <Button asChild variant="outline" size="sm">
+                        <Link
+                          to={`/revision?new=1&noteId=${note.id}&topic=${encodeURIComponent(note.title)}`}
+                        >
+                          <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Revise</span>
+                        </Link>
+                      </Button>
                       <Button asChild variant="outline" size="sm">
                         <Link to={`/doubts?new=1&noteId=${note.id}`}>
                           <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />

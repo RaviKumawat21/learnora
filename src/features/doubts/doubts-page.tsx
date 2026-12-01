@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   BookOpen,
   Calendar,
   CheckCircle2,
+  CheckSquare,
   HelpCircle,
   Pencil,
   Plus,
@@ -327,6 +328,14 @@ export default function DoubtsPage() {
                         <span>Resolve</span>
                       </Button>
                     )}
+                    <Button asChild variant="outline" size="sm">
+                      <Link
+                        to={`/revision?new=1&topic=${encodeURIComponent(doubt.question.slice(0, 120))}${doubt.learning_note_id ? `&noteId=${doubt.learning_note_id}` : ""}`}
+                      >
+                        <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Revise</span>
+                      </Link>
+                    </Button>
                     <Button
                       variant="outline"
                       size="icon"
