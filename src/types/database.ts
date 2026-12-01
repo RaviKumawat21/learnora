@@ -82,6 +82,8 @@ export interface Database {
           end_time: string;
           subject: string;
           topic: string;
+          learning_target: string;
+          learning_resources: string;
           planned_minutes: number;
           actual_minutes: number;
           focus_score: number | null;
@@ -99,6 +101,8 @@ export interface Database {
           end_time: string;
           subject?: string;
           topic?: string;
+          learning_target?: string;
+          learning_resources?: string;
           planned_minutes: number;
           actual_minutes?: number;
           focus_score?: number | null;
@@ -116,6 +120,8 @@ export interface Database {
           end_time?: string;
           subject?: string;
           topic?: string;
+          learning_target?: string;
+          learning_resources?: string;
           planned_minutes?: number;
           actual_minutes?: number;
           focus_score?: number | null;
