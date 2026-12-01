@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { type AuthActionResult, AuthContext } from "@/features/auth/use-auth";
+import { formatAuthError } from "@/features/auth/auth-errors";
 import { queryClient } from "@/lib/query-client";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { ProfileRow } from "@/types/database";
@@ -102,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const supabase = getSupabaseClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error ? error.message : null };
+    return { error: error ? formatAuthError(error) : null };
   }, []);
 
   const signUp = useCallback(
@@ -134,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (error) {
-        return { error: error.message };
+        return { error: formatAuthError(error) };
       }
 
       return {
@@ -157,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setProfile(null);
     }
-    return { error: error ? error.message : null };
+    return { error: error ? formatAuthError(error) : null };
   }, []);
 
   const requestPasswordReset = useCallback(async (email: string): Promise<AuthActionResult> => {
@@ -167,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseClient();
     const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-    return { error: error ? error.message : null };
+    return { error: error ? formatAuthError(error) : null };
   }, []);
 
   const value = useMemo(

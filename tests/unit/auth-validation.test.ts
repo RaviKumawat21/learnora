@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatAuthError } from "@/features/auth/auth-errors";
 import { resetPasswordSchema, signInSchema, signUpSchema } from "@/lib/validation/auth";
 
 describe("auth validation schemas", () => {
@@ -37,5 +38,18 @@ describe("auth validation schemas", () => {
   it("validates email for password reset", () => {
     expect(resetPasswordSchema.safeParse({ email: "ravi@example.com" }).success).toBe(true);
     expect(resetPasswordSchema.safeParse({ email: "" }).success).toBe(false);
+  });
+
+  it("formats Supabase email rate limit errors with actionable guidance", () => {
+    const formatted = formatAuthError({
+      message: "email rate limit exceeded",
+      code: "over_email_send_rate_limit",
+      status: 429,
+    });
+    expect(formatted).toContain("Confirm email");
+
+    expect(formatAuthError({ message: "Invalid login credentials", status: 400 })).toBe(
+      "Invalid login credentials",
+    );
   });
 });
