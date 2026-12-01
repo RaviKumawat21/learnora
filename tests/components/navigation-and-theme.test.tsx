@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/app/theme-provider";
 import { routeConfig } from "@/app/router";
 import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
 import * as dashboardApi from "@/features/dashboard/dashboard-api";
+import * as doubtsApi from "@/features/doubts/doubts-api";
+import * as notesApi from "@/features/learning-notes/notes-api";
 import * as scheduleApi from "@/features/schedule/schedule-api";
 import * as sessionsApi from "@/features/study-sessions/sessions-api";
 
@@ -58,6 +60,17 @@ describe("Navigation and theme controls", () => {
     vi.spyOn(dashboardApi, "fetchWeeklyStudySessions").mockResolvedValue([]);
     vi.spyOn(dashboardApi, "fetchRecentNotesPreview").mockResolvedValue([]);
     vi.spyOn(dashboardApi, "fetchUpcomingRevisionsPreview").mockResolvedValue([]);
+    vi.spyOn(notesApi, "fetchLearningNotesPage").mockResolvedValue({
+      notes: [],
+      totalCount: 0,
+      linkedDoubtsByNote: {},
+    });
+    vi.spyOn(notesApi, "fetchSessionOptionsForLinking").mockResolvedValue([]);
+    vi.spyOn(doubtsApi, "fetchDoubtsPage").mockResolvedValue({
+      doubts: [],
+      totalCount: 0,
+    });
+    vi.spyOn(doubtsApi, "fetchNoteOptionsForLinking").mockResolvedValue([]);
   });
 
   it("renders all primary desktop navigation routes and navigates cleanly", async () => {
