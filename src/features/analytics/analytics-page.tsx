@@ -27,8 +27,10 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={BarChart3}
         title="Analytics"
         description={`Study consistency, subject distribution, focus trend, and revision completion (${timezone}).`}
+        badgeText={`Last ${rangeDays} days`}
         actions={
           <div className="flex items-center gap-1.5" role="group" aria-label="Analytics date range">
             {RANGE_OPTIONS.map(({ days, label }) => (
@@ -79,62 +81,62 @@ export default function AnalyticsPage() {
           {/* KPI Summary Cards */}
           <section
             aria-label="Study analytics summary"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
           >
-            <div className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Actual / Planned
+                <span className="text-xs font-medium text-muted-foreground">Actual / Planned</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+                  <Clock className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
               </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">
+              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
                 {formatMinutesLabel(summary.totalActualMinutes)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 of {formatMinutesLabel(summary.totalPlannedMinutes)} planned
               </p>
-            </div>
+            </article>
 
-            <div className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Completion Rate
+                <span className="text-xs font-medium text-muted-foreground">Completion Rate</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
               </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">
+              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
                 {summary.completionRatePct !== null ? `${summary.completionRatePct}%` : "No data"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {summary.completedSessions} of {summary.totalSessions} recorded sessions done
               </p>
-            </div>
+            </article>
 
-            <div className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Average Focus
+                <span className="text-xs font-medium text-muted-foreground">Average Focus</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
               </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">
+              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
                 {summary.averageFocus !== null ? `${summary.averageFocus} / 5` : "Not rated"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Across {summary.ratedSessionsCount} rated{" "}
                 {summary.ratedSessionsCount === 1 ? "session" : "sessions"}
               </p>
-            </div>
+            </article>
 
-            <div className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Revisions Done
+                <span className="text-xs font-medium text-muted-foreground">Revisions Done</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <CheckSquare className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <CheckSquare className="h-4 w-4 text-primary" aria-hidden="true" />
               </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">
+              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
                 {summary.revisionStats.completionRatePct !== null
                   ? `${summary.revisionStats.completionRatePct}%`
                   : "No tasks"}
@@ -143,23 +145,30 @@ export default function AnalyticsPage() {
                 {summary.revisionStats.completed} / {summary.revisionStats.total} completed (
                 {summary.revisionStats.overdue} overdue)
               </p>
-            </div>
+            </article>
           </section>
 
           {/* Weekly totals strip */}
-          <section className="rounded-xl border border-border bg-card p-5 shadow-2xs">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
-              <h2 className="text-base font-semibold tracking-tight">Weekly Totals</h2>
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="text-base font-semibold tracking-tight">Weekly Totals</h2>
+              </div>
+              <Badge variant="outline">
+                Days with records: {summary.daysWithRecords} / {summary.totalDaysInRange}
+              </Badge>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {summary.weeklySeries.map((week) => (
                 <div
                   key={week.weekLabel}
-                  className="rounded-lg border border-border/80 bg-background/60 px-3.5 py-2.5"
+                  className="rounded-xl border border-border/80 bg-background/50 px-4 py-3 transition-colors hover:border-primary/35"
                 >
                   <p className="text-xs font-medium text-muted-foreground">{week.weekLabel}</p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">
+                  <p className="mt-1.5 text-sm font-semibold text-foreground">
                     {week.actualHours}h logged{" "}
                     <span className="font-normal text-muted-foreground">
                       / {week.plannedHours}h planned
@@ -167,11 +176,6 @@ export default function AnalyticsPage() {
                   </p>
                 </div>
               ))}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Badge variant="outline">
-                Days with records: {summary.daysWithRecords} / {summary.totalDaysInRange}
-              </Badge>
             </div>
           </section>
 
