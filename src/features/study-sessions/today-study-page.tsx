@@ -5,15 +5,19 @@ import {
   BookOpen,
   CalendarDays,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Coffee,
   FastForward,
+  Flame,
   HelpCircle,
   Pause,
   Pencil,
   Play,
   Plus,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { PageHeader } from "@/components/feedback/page-shell";
@@ -22,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/use-auth";
+import { ActiveSessionCard } from "@/features/dashboard/active-session-card";
 import { useScheduleSlots } from "@/features/schedule/use-schedule";
 import { SessionGoalInline } from "@/features/study-sessions/session-goal-inline";
 import { SessionStatusBadge } from "@/features/study-sessions/session-status-badge";
@@ -42,6 +47,7 @@ import {
   getLocalDateString,
   shiftDateString,
 } from "@/lib/date/local-date";
+import { cn } from "@/lib/utils";
 import type { StudySessionFormValues } from "@/lib/validation/study-session";
 import type { SessionStatus } from "@/types/database";
 
@@ -156,11 +162,22 @@ export default function TodayStudyPage() {
     }
   }
 
+  const activeSession = useMemo(
+    () => items.find((item) => item.countsTowardStudy && item.status === "in_progress") ?? null,
+    [items],
+  );
+  const completionPct =
+    totals.plannedStudyMinutes > 0
+      ? Math.min(100, Math.round((totals.completedStudyMinutes / totals.plannedStudyMinutes) * 100))
+      : 0;
+
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Clock}
         title="Today's Study"
-        description={`Track study blocks for ${formatDisplayDate(selectedDate)} (${timezone}).`}
+        description={`Track study blocks, targets, and real-time focus for ${formatDisplayDate(selectedDate)} (${timezone}).`}
+        badgeText={selectedDate === todayStr ? "Today" : formatDisplayDate(selectedDate)}
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -177,9 +194,9 @@ export default function TodayStudyPage() {
       {/* Date navigation bar */}
       <section
         aria-label="Study date selector"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="icon"
@@ -206,10 +223,13 @@ export default function TodayStudyPage() {
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
+          <span className="ml-1 text-sm font-medium text-foreground">
+            {formatDisplayDate(selectedDate)}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <Input
             type="date"
             aria-label="Select study date"
@@ -220,33 +240,86 @@ export default function TodayStudyPage() {
         </div>
       </section>
 
-      {/* Daily study summary */}
-      <section aria-label="Selected day summary" className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Focused Study Planned
-          </p>
-          <p className="mt-2 text-xl font-semibold">
+      {/* Daily study KPI summary */}
+      <section aria-label="Selected day summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">Focused Study Planned</p>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
             {formatMinutesLabel(totals.plannedStudyMinutes)}
           </p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Study Time Logged
-          </p>
-          <p className="mt-2 text-xl font-semibold">
+          <p className="mt-1 text-xs text-muted-foreground">Scheduled target</p>
+        </article>
+
+        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">Study Time Logged</p>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <Flame className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
             {formatMinutesLabel(totals.completedStudyMinutes)}
           </p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Completed Study Blocks
+          <p className="mt-1 text-xs text-muted-foreground">Focused time recorded</p>
+        </article>
+
+        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">Daily Progress</p>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
+            {completionPct}%
           </p>
-          <p className="mt-2 text-xl font-semibold">
+          <div
+            role="progressbar"
+            aria-valuenow={completionPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Daily study progress"
+            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${completionPct}%` }}
+            />
+          </div>
+        </article>
+
+        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">Completed Study Blocks</p>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
             {totals.completedStudyBlocks} / {totals.totalStudyBlocks}
           </p>
-        </div>
+          <p className="mt-1 text-xs text-muted-foreground">Blocks finished</p>
+        </article>
       </section>
+
+      {/* Live timer / completion banner when relevant */}
+      {!isLoading && !loadError && (
+        <ActiveSessionCard
+          activeSession={activeSession}
+          nextPendingBlock={null}
+          completedCount={totals.completedStudyBlocks}
+          totalStudyBlocks={totals.totalStudyBlocks}
+          isMutating={isMutating}
+          onTransition={handleQuickStatus}
+          showDetailsLink={false}
+          showNextPending={false}
+        />
+      )}
 
       {actionError && (
         <div
@@ -303,165 +376,213 @@ export default function TodayStudyPage() {
           </div>
         </section>
       ) : (
-        <ul className="space-y-3" aria-label="Daily study blocks">
-          {items.map((item) => {
-            if (!item.countsTowardStudy) {
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight">Study Session Timeline</h2>
+              <p className="text-xs text-muted-foreground">
+                Start blocks to run the live focus timer, set your target &amp; resources, or log
+                quick notes and doubts.
+              </p>
+            </div>
+            <Badge variant="outline">
+              {totals.completedStudyBlocks} of {totals.totalStudyBlocks} study blocks done
+            </Badge>
+          </div>
+
+          <ul className="space-y-3" aria-label="Daily study blocks">
+            {items.map((item) => {
+              if (!item.countsTowardStudy) {
+                return (
+                  <li
+                    key={item.key}
+                    className="flex flex-col gap-2 rounded-xl border border-border/60 bg-secondary/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+                        <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
+                      </span>
+                      <span className="text-sm font-medium text-foreground">{item.title}</span>
+                      <Badge variant="outline">
+                        {item.activityType === "wellness" ? "Wellness" : "Break"}
+                      </Badge>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      Excluded from focused study time
+                    </span>
+                  </li>
+                );
+              }
+
+              const isRunning = item.status === "in_progress";
+              const isDone = item.status === "done";
+
               return (
                 <li
                   key={item.key}
-                  className="flex flex-col gap-2 rounded-xl border border-border/70 bg-secondary/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className={cn(
+                    "flex flex-col gap-3 rounded-xl border p-4 transition-colors",
+                    isRunning
+                      ? "border-primary/45 bg-gradient-to-br from-primary/10 via-background/80 to-violet-soft/15 shadow-xs"
+                      : "border-border/80 bg-background/50 hover:border-primary/35",
+                  )}
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-muted-foreground">
-                      {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{item.title}</span>
-                    <Badge variant="outline">
-                      {item.activityType === "wellness" ? "Wellness" : "Break"}
-                    </Badge>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    Excluded from focused study time
-                  </span>
-                </li>
-              );
-            }
-
-            return (
-              <li
-                key={item.key}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs"
-              >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-foreground">
-                        {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
+                          isDone && "border-emerald-500/40 bg-emerald-500/15 text-emerald-400",
+                          isRunning && "border-primary bg-primary/15 text-primary",
+                          !isDone &&
+                            !isRunning &&
+                            "border-border bg-secondary text-muted-foreground",
+                        )}
+                      >
+                        {isDone ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : isRunning ? (
+                          <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+                        ) : (
+                          <Clock className="h-3.5 w-3.5" />
+                        )}
                       </span>
-                      <SessionStatusBadge status={item.status} />
-                      <Badge variant="outline">
-                        {formatMinutesLabel(item.actualMinutes)} /{" "}
-                        {formatMinutesLabel(item.plannedMinutes)}
-                      </Badge>
-                      {item.session?.focus_score && (
-                        <Badge variant="secondary">Focus {item.session.focus_score}/5</Badge>
-                      )}
+
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">
+                            {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
+                          </span>
+                          <SessionStatusBadge status={item.status} />
+                          <Badge variant="outline">
+                            {formatMinutesLabel(item.actualMinutes)} /{" "}
+                            {formatMinutesLabel(item.plannedMinutes)}
+                          </Badge>
+                          {item.session?.focus_score && (
+                            <Badge variant="secondary">Focus {item.session.focus_score}/5</Badge>
+                          )}
+                        </div>
+
+                        <p className="text-sm font-medium text-foreground sm:text-base">
+                          {item.session?.subject || item.title}
+                        </p>
+                        {item.session?.topic && (
+                          <p className="text-xs text-muted-foreground">{item.session.topic}</p>
+                        )}
+                      </div>
                     </div>
 
-                    <p className="text-sm font-medium text-foreground">
-                      {item.session?.subject || item.title}
-                    </p>
-                    {item.session?.topic && (
-                      <p className="text-xs text-muted-foreground">{item.session.topic}</p>
-                    )}
-                  </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {item.status === "not_started" && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => void handleQuickStatus(item, "in_progress")}
+                            disabled={isMutating}
+                          >
+                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Start</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void handleQuickStatus(item, "done")}
+                            disabled={isMutating}
+                          >
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Done</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => void handleQuickStatus(item, "skipped")}
+                            disabled={isMutating}
+                          >
+                            <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Skip</span>
+                          </Button>
+                        </>
+                      )}
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {item.status === "not_started" && (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={() => void handleQuickStatus(item, "in_progress")}
-                          disabled={isMutating}
-                        >
-                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Start</span>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void handleQuickStatus(item, "done")}
-                          disabled={isMutating}
-                        >
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Done</span>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => void handleQuickStatus(item, "skipped")}
-                          disabled={isMutating}
-                        >
-                          <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Skip</span>
-                        </Button>
-                      </>
-                    )}
+                      {item.status === "in_progress" && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => void handleQuickStatus(item, "done")}
+                            disabled={isMutating}
+                          >
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Finish</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void handleQuickStatus(item, "partial")}
+                            disabled={isMutating}
+                          >
+                            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Partial</span>
+                          </Button>
+                        </>
+                      )}
 
-                    {item.status === "in_progress" && (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={() => void handleQuickStatus(item, "done")}
-                          disabled={isMutating}
-                        >
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Finish</span>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void handleQuickStatus(item, "partial")}
-                          disabled={isMutating}
-                        >
-                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Partial</span>
-                        </Button>
-                      </>
-                    )}
+                      {item.session && (
+                        <>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/journal?new=1&sessionId=${item.session.id}`}>
+                              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Note</span>
+                            </Link>
+                          </Button>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/doubts?new=1&sessionId=${item.session.id}`}>
+                              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Doubt</span>
+                            </Link>
+                          </Button>
+                        </>
+                      )}
 
-                    {item.session && (
-                      <>
-                        <Button asChild size="sm" variant="outline">
-                          <Link to={`/journal?new=1&sessionId=${item.session.id}`}>
-                            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Note</span>
-                          </Link>
-                        </Button>
-                        <Button asChild size="sm" variant="outline">
-                          <Link to={`/doubts?new=1&sessionId=${item.session.id}`}>
-                            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Doubt</span>
-                          </Link>
-                        </Button>
-                      </>
-                    )}
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => openEditItem(item)}
-                      disabled={isMutating}
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Edit</span>
-                    </Button>
-
-                    {item.session && (
                       <Button
-                        size="icon"
+                        size="sm"
                         variant="outline"
-                        onClick={() => void handleDeleteSession(item.session!.id)}
+                        onClick={() => openEditItem(item)}
                         disabled={isMutating}
-                        aria-label={`Delete ${item.title}`}
-                        className="h-9 w-9 text-destructive hover:text-destructive"
                       >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Edit</span>
                       </Button>
-                    )}
-                  </div>
-                </div>
 
-                <SessionGoalInline
-                  key={`${item.key}-${item.session?.learning_target ?? ""}-${item.session?.learning_resources ?? ""}`}
-                  item={item}
-                  isSaving={saveGoalAndResources.isPending}
-                  onSave={handleSaveInlineGoal}
-                />
-              </li>
-            );
-          })}
-        </ul>
+                      {item.session && (
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => void handleDeleteSession(item.session!.id)}
+                          disabled={isMutating}
+                          aria-label={`Delete ${item.title}`}
+                          className="h-9 w-9 text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  <SessionGoalInline
+                    key={`${item.key}-${item.session?.learning_target ?? ""}-${item.session?.learning_resources ?? ""}`}
+                    item={item}
+                    isSaving={saveGoalAndResources.isPending}
+                    onSave={handleSaveInlineGoal}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       <StudySessionDialog

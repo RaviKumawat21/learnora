@@ -3,13 +3,19 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
+  BookOpen,
   CalendarClock,
   CheckCircle2,
+  Coffee,
   Eye,
   EyeOff,
+  Globe,
+  Heart,
+  Layers,
   Pencil,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { PageHeader } from "@/components/feedback/page-shell";
@@ -35,14 +41,38 @@ import {
   formatMinutesLabel,
   formatTime12h,
 } from "@/lib/date/local-date";
+import { cn } from "@/lib/utils";
 import type { ScheduleSlotFormValues } from "@/lib/validation/schedule";
 import type { ActivityType, ScheduleSlotRow } from "@/types/database";
 
-const ACTIVITY_TYPE_LABEL: Record<ActivityType, string> = {
-  study: "Study",
-  wellness: "Wellness",
-  break: "Break",
-  other: "Other",
+const ACTIVITY_TYPE_META: Record<
+  ActivityType,
+  { label: string; badgeClass: string; iconBgClass: string; icon: typeof BookOpen }
+> = {
+  study: {
+    label: "Study",
+    badgeClass: "",
+    iconBgClass: "bg-primary/15 text-primary",
+    icon: BookOpen,
+  },
+  wellness: {
+    label: "Wellness",
+    badgeClass: "",
+    iconBgClass: "bg-emerald-500/15 text-emerald-400",
+    icon: Heart,
+  },
+  break: {
+    label: "Break",
+    badgeClass: "",
+    iconBgClass: "bg-sky-500/15 text-sky-400",
+    icon: Coffee,
+  },
+  other: {
+    label: "Other",
+    badgeClass: "",
+    iconBgClass: "bg-violet-soft text-violet-soft-foreground",
+    icon: Sparkles,
+  },
 };
 
 export default function SchedulePage() {
@@ -59,8 +89,12 @@ export default function SchedulePage() {
   const [timezoneStatus, setTimezoneStatus] = useState<string | null>(null);
 
   const slots = slotsQuery.data ?? [];
-  const activeStudyMinutes = slots
-    .filter((s) => s.is_active && (s.activity_type === "study" || s.activity_type === "other"))
+  const activeSlots = slots.filter((s) => s.is_active);
+  const activeStudyMinutes = activeSlots
+    .filter((s) => s.activity_type === "study" || s.activity_type === "other")
+    .reduce((sum, s) => sum + computeDurationMinutes(s.start_time, s.end_time), 0);
+  const activeRestMinutes = activeSlots
+    .filter((s) => s.activity_type === "wellness" || s.activity_type === "break")
     .reduce((sum, s) => sum + computeDurationMinutes(s.start_time, s.end_time), 0);
 
   const currentTimezone = profile?.timezone || DEFAULT_TIMEZONE;
@@ -154,6 +188,7 @@ export default function SchedulePage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={CalendarClock}
         title="Schedule"
         description="Customize your daily timetable slots, activity types, active blocks, and local timezone."
         badgeText={
@@ -190,37 +225,86 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* Timezone preference card */}
-      <section className="rounded-xl border border-border bg-card p-4 shadow-2xs sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <Label htmlFor="schedule-timezone">Local Timezone (IANA)</Label>
-            <p className="text-xs text-muted-foreground">
-              Used to resolve Today&apos;s Study date and streak boundaries accurately.
+      {/* Timetable Breakdown & Timezone */}
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <section aria-label="Timetable capacity overview" className="grid grid-cols-3 gap-3">
+          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-muted-foreground">Focused Study</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
+              {formatMinutesLabel(activeStudyMinutes)}
             </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Per active day</p>
+          </article>
+
+          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-muted-foreground">Wellness &amp; Breaks</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
+              {formatMinutesLabel(activeRestMinutes)}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Excluded from study</p>
+          </article>
+
+          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-muted-foreground">Active Slots</p>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
+              {activeSlots.length} / {slots.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Enabled blocks</p>
+          </article>
+        </section>
+
+        {/* Timezone preference card */}
+        <section className="rounded-xl border border-border bg-card p-4 shadow-2xs sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+                <Globe className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-0.5">
+                <Label htmlFor="schedule-timezone">Local Timezone (IANA)</Label>
+                <p className="text-xs text-muted-foreground">
+                  Resolves Today&apos;s Study date and streak boundaries.
+                </p>
+              </div>
+            </div>
+            <div className="w-full sm:w-52 shrink-0">
+              <Select
+                id="schedule-timezone"
+                value={currentTimezone}
+                onChange={(e) => void handleTimezoneChange(e.target.value)}
+                disabled={saveTimezone.isPending}
+              >
+                {timezoneChoices.map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
-          <div className="w-full sm:w-64">
-            <Select
-              id="schedule-timezone"
-              value={currentTimezone}
-              onChange={(e) => void handleTimezoneChange(e.target.value)}
-              disabled={saveTimezone.isPending}
-            >
-              {timezoneChoices.map((tz) => (
-                <option key={tz} value={tz}>
-                  {tz}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        {timezoneStatus && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-primary">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{timezoneStatus}</span>
-          </p>
-        )}
-      </section>
+          {timezoneStatus && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-primary">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{timezoneStatus}</span>
+            </p>
+          )}
+        </section>
+      </div>
 
       {/* Schedule slot list */}
       {slotsQuery.isLoading ? (
@@ -271,103 +355,128 @@ export default function SchedulePage() {
           </div>
         </section>
       ) : (
-        <ul className="space-y-3" aria-label="Configured timetable slots">
-          {slots.map((slot, index) => {
-            const minutes = computeDurationMinutes(slot.start_time, slot.end_time);
-            const isStudy = slot.activity_type === "study" || slot.activity_type === "other";
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight">Daily Timetable Blocks</h2>
+              <p className="text-xs text-muted-foreground">
+                Reorder blocks, toggle slots active/paused, or adjust study durations.
+              </p>
+            </div>
+            <Badge variant="outline">{slots.length} configured</Badge>
+          </div>
 
-            return (
-              <li
-                key={slot.id}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground">
-                      {formatTime12h(slot.start_time)} – {formatTime12h(slot.end_time)}
+          <ul className="space-y-3" aria-label="Configured timetable slots">
+            {slots.map((slot, index) => {
+              const minutes = computeDurationMinutes(slot.start_time, slot.end_time);
+              const isStudy = slot.activity_type === "study" || slot.activity_type === "other";
+              const meta = ACTIVITY_TYPE_META[slot.activity_type];
+              const CategoryIcon = meta.icon;
+
+              return (
+                <li
+                  key={slot.id}
+                  className={cn(
+                    "flex flex-col gap-3 rounded-xl border border-border/80 bg-background/50 p-4 transition-colors hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between",
+                    !slot.is_active && "opacity-70",
+                  )}
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span
+                      className={cn(
+                        "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                        meta.iconBgClass,
+                      )}
+                    >
+                      <CategoryIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <Badge variant={isStudy ? "default" : "secondary"}>
-                      {ACTIVITY_TYPE_LABEL[slot.activity_type]}
-                    </Badge>
-                    <Badge variant="outline">{formatMinutesLabel(minutes)}</Badge>
-                    {!slot.is_active && <Badge variant="violet">Paused</Badge>}
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {formatTime12h(slot.start_time)} – {formatTime12h(slot.end_time)}
+                        </span>
+                        <Badge variant={isStudy ? "default" : "secondary"}>{meta.label}</Badge>
+                        <Badge variant="outline">{formatMinutesLabel(minutes)}</Badge>
+                        {!slot.is_active && <Badge variant="violet">Paused</Badge>}
+                      </div>
+                      <p
+                        className={
+                          slot.is_active
+                            ? "text-sm font-medium text-foreground"
+                            : "text-sm text-muted-foreground line-through"
+                        }
+                      >
+                        {slot.activity}
+                      </p>
+                    </div>
                   </div>
-                  <p
-                    className={
-                      slot.is_active
-                        ? "text-sm text-foreground"
-                        : "text-sm text-muted-foreground line-through"
-                    }
-                  >
-                    {slot.activity}
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => void handleMove(index, -1)}
-                    disabled={index === 0 || reorderSlots.isPending}
-                    aria-label={`Move ${slot.activity} up`}
-                    title="Move up"
-                    className="h-10 w-10"
-                  >
-                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => void handleMove(index, 1)}
-                    disabled={index === slots.length - 1 || reorderSlots.isPending}
-                    aria-label={`Move ${slot.activity} down`}
-                    title="Move down"
-                    className="h-10 w-10"
-                  >
-                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => void handleToggleActive(slot)}
-                    disabled={updateSlot.isPending}
-                    aria-label={
-                      slot.is_active ? `Disable ${slot.activity}` : `Enable ${slot.activity}`
-                    }
-                    title={slot.is_active ? "Disable slot" : "Enable slot"}
-                    className="h-10 w-10"
-                  >
-                    {slot.is_active ? (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => openEditDialog(slot)}
-                    aria-label={`Edit ${slot.activity}`}
-                    title="Edit slot"
-                    className="h-10 w-10"
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setSlotToDelete(slot)}
-                    aria-label={`Delete ${slot.activity}`}
-                    title="Delete slot"
-                    className="h-10 w-10 text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => void handleMove(index, -1)}
+                      disabled={index === 0 || reorderSlots.isPending}
+                      aria-label={`Move ${slot.activity} up`}
+                      title="Move up"
+                      className="h-10 w-10"
+                    >
+                      <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => void handleMove(index, 1)}
+                      disabled={index === slots.length - 1 || reorderSlots.isPending}
+                      aria-label={`Move ${slot.activity} down`}
+                      title="Move down"
+                      className="h-10 w-10"
+                    >
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => void handleToggleActive(slot)}
+                      disabled={updateSlot.isPending}
+                      aria-label={
+                        slot.is_active ? `Disable ${slot.activity}` : `Enable ${slot.activity}`
+                      }
+                      title={slot.is_active ? "Disable slot" : "Enable slot"}
+                      className="h-10 w-10"
+                    >
+                      {slot.is_active ? (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => openEditDialog(slot)}
+                      aria-label={`Edit ${slot.activity}`}
+                      title="Edit slot"
+                      className="h-10 w-10"
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setSlotToDelete(slot)}
+                      aria-label={`Delete ${slot.activity}`}
+                      title="Delete slot"
+                      className="h-10 w-10 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       <ScheduleSlotDialog

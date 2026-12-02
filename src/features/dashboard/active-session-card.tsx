@@ -18,6 +18,8 @@ interface ActiveSessionCardProps {
   totalStudyBlocks: number;
   isMutating: boolean;
   onTransition: (item: DailyPlanItem, nextStatus: SessionStatus) => Promise<void>;
+  showDetailsLink?: boolean;
+  showNextPending?: boolean;
 }
 
 /**
@@ -30,6 +32,8 @@ export function ActiveSessionCard({
   totalStudyBlocks,
   isMutating,
   onTransition,
+  showDetailsLink = true,
+  showNextPending = true,
 }: ActiveSessionCardProps) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
@@ -128,19 +132,21 @@ export function ActiveSessionCard({
               <Pause className="h-4 w-4" aria-hidden="true" />
               <span>Partial</span>
             </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link to="/today">
-                <span>Details</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            {showDetailsLink && (
+              <Button asChild size="sm" variant="ghost">
+                <Link to="/today">
+                  <span>Details</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </section>
     );
   }
 
-  if (nextPendingBlock) {
+  if (showNextPending && nextPendingBlock) {
     return (
       <section
         aria-label="Next planned study session"
