@@ -60,7 +60,50 @@ tests/
 - [x] **Phase 4 — Learning Journal & Doubts:** Full CRUD for study sessions, learning notes, and doubts with search, filters, and pagination.
 - [x] **Phase 5 — Revision & Analytics:** Manual revision planner and Recharts study analytics.
 - [x] **Phase 6 — Offline & PWA:** Web app manifest, service worker, IndexedDB drafts, and safe synchronization queue.
-- [ ] **Phase 7 — Production:** Cloudflare Pages deployment, production migrations, RLS verification, Lighthouse audit, and data export/recovery docs.
+- [x] **Phase 7 — Production:** Cloudflare Pages deployment configuration & headers (`public/_headers`), JSON/CSV record export in Settings, RLS verification script, and production deployment/recovery guide.
+
+## Phase 7 — Production Deployment Guide
+
+### 1. Apply Database Migrations & Verify RLS in Supabase
+
+1. Open your Supabase project dashboard → **SQL Editor**.
+2. Run migrations in order if not already applied:
+   - `supabase/migrations/0001_initial_schema.sql`
+   - `supabase/migrations/0002_session_target_and_resources.sql`
+3. Verify Row Level Security (RLS) cross-user isolation by running `supabase/tests/rls_verification.sql` in the SQL Editor (executes inside a rolled-back transaction and raises an error if any cross-user leak is detected).
+4. Keep **service_role** keys strictly server-side; only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` belong in frontend env variables.
+
+### 2. Deploy to Cloudflare Pages via GitHub
+
+1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+2. Select repository **`RaviKumawat21/learnora`** and branch **`main`**.
+3. Configure build settings:
+   - **Framework preset:** `Vite` (or `None`)
+   - **Build command:** `pnpm build`
+   - **Build output directory:** `dist`
+4. Add Environment Variables (for both **Production** and **Preview** if desired):
+   - `NODE_VERSION` = `20` (or `22`)
+   - `VITE_SUPABASE_URL` = `<your Supabase project URL>`
+   - `VITE_SUPABASE_ANON_KEY` = `<your Supabase anon public key>`
+5. Click **Save and Deploy**. Cloudflare Pages will publish the app over HTTPS with security and PWA cache headers from `public/_headers`.
+
+### 3. Configure Supabase Authentication URLs
+
+Once your Cloudflare Pages domain (e.g., `https://learnora.pages.dev`) is live:
+
+1. Open **Supabase Dashboard → Authentication → URL Configuration**.
+2. Set **Site URL** to your production URL (`https://your-site.pages.dev`).
+3. Add **Redirect URLs**:
+   - `https://your-site.pages.dev/**`
+   - `http://localhost:5173/**` (for local development)
+
+### 4. Data Export & Recovery Instructions
+
+- **User-initiated backup:** Open **Settings → Data Export & Backup** inside LearnFlow:
+  - **Download JSON Backup** exports your `profile`, `schedule_slots`, `study_sessions`, `learning_notes`, `doubts`, and `revision_tasks` into `learnora-backup-YYYY-MM-DD.json`.
+  - **Export Sessions CSV** exports your study session log into `learnora-study-sessions-YYYY-MM-DD.csv` (RFC 4180 escaped with spreadsheet formula-injection protection).
+- **Offline draft recovery:** If connectivity drops while writing a note or doubt, unsaved edits remain stored in browser IndexedDB (`learnflow-offline`) and automatically sync once online (`updated_at` conflict detection avoids silent overwrites).
+- **Database recovery:** Store periodic JSON backups safely; Supabase also maintains project backups per your Supabase plan, and schema migrations can be replayed cleanly from `supabase/migrations/`.
 
 ## Offline & PWA Behavior
 

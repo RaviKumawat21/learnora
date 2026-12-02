@@ -2,8 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  CheckCircle2,
   Clock,
+  Download,
+  FileSpreadsheet,
   Globe,
+  Loader2,
   LogOut,
   Monitor,
   Moon,
@@ -16,7 +20,13 @@ import { PageHeader } from "@/components/feedback/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/use-auth";
+import {
+  fetchUserExportData,
+  formatStudySessionsCsv,
+  triggerTextDownload,
+} from "@/features/settings/export-api";
 import { type ThemePreference, useTheme } from "@/hooks/use-theme";
+import { getLocalDateString } from "@/lib/date/local-date";
 import { cn } from "@/lib/utils";
 
 const THEME_MODES: readonly {
@@ -55,10 +65,47 @@ export default function SettingsPage() {
   const { user, profile, signOut } = useAuth();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [exportFormat, setExportFormat] = useState<"json" | "csv" | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportSuccess, setExportSuccess] = useState<string | null>(null);
 
   const displayName = profile?.full_name?.trim() || "LearnFlow Member";
   const initial = displayName.charAt(0).toUpperCase();
   const activeTimezone = profile?.timezone ?? "Asia/Kolkata";
+
+  async function handleExport(format: "json" | "csv") {
+    if (!user?.id) return;
+    setExportError(null);
+    setExportSuccess(null);
+    setExportFormat(format);
+    try {
+      const payload = await fetchUserExportData(user.id);
+      const stamp = getLocalDateString(activeTimezone);
+      if (format === "json") {
+        triggerTextDownload(
+          `learnora-backup-${stamp}.json`,
+          JSON.stringify(payload, null, 2),
+          "application/json",
+        );
+        setExportSuccess(
+          `Downloaded full backup (${payload.study_sessions.length} sessions, ${payload.learning_notes.length} notes, ${payload.doubts.length} doubts, ${payload.revision_tasks.length} revisions).`,
+        );
+      } else {
+        triggerTextDownload(
+          `learnora-study-sessions-${stamp}.csv`,
+          formatStudySessionsCsv(payload.study_sessions),
+          "text/csv;charset=utf-8",
+        );
+        setExportSuccess(
+          `Downloaded CSV with ${payload.study_sessions.length} study ${payload.study_sessions.length === 1 ? "session" : "sessions"}.`,
+        );
+      }
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Failed to export study records.");
+    } finally {
+      setExportFormat(null);
+    }
+  }
 
   async function handleSignOut() {
     setSignOutError(null);
@@ -185,6 +232,72 @@ export default function SettingsPage() {
             );
           })}
         </div>
+      </section>
+
+      {/* Export & Backup */}
+      <section
+        aria-labelledby="export-heading"
+        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 space-y-4"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+              <Download className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="space-y-1">
+              <h2 id="export-heading" className="text-base font-semibold tracking-tight">
+                Data Export &amp; Backup
+              </h2>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Download a portable copy of your schedule slots, study sessions, learning notes,
+                doubts, and revision tasks anytime.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleExport("csv")}
+              disabled={exportFormat !== null || !user?.id}
+            >
+              {exportFormat === "csv" ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Export Sessions CSV</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleExport("json")}
+              disabled={exportFormat !== null || !user?.id}
+            >
+              {exportFormat === "json" ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Download JSON Backup</span>
+            </Button>
+          </div>
+        </div>
+
+        {exportSuccess && (
+          <p role="status" className="flex items-center gap-1.5 text-xs text-emerald-400">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{exportSuccess}</span>
+          </p>
+        )}
+
+        {exportError && (
+          <p role="alert" className="text-xs text-destructive">
+            {exportError}
+          </p>
+        )}
       </section>
 
       {/* Account & Security */}

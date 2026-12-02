@@ -9,6 +9,7 @@ import { routeConfig } from "@/app/router";
 import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
 import * as dashboardApi from "@/features/dashboard/dashboard-api";
 import * as scheduleApi from "@/features/schedule/schedule-api";
+import * as exportApi from "@/features/settings/export-api";
 import * as sessionsApi from "@/features/study-sessions/sessions-api";
 
 function makeAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
@@ -136,5 +137,76 @@ describe("Authentication and protected routes", () => {
 
     await user.click(screen.getByRole("button", { name: "Sign Out" }));
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("exports JSON backup and CSV study sessions cleanly from Settings", async () => {
+    const user = userEvent.setup();
+    const fakeUser = { id: "user-1", email: "ravi@example.com" } as User;
+    const fakeSession = { user: fakeUser } as Session;
+    const fetchExportSpy = vi.spyOn(exportApi, "fetchUserExportData").mockResolvedValue({
+      app: "LearnFlow",
+      schema_version: 2,
+      exported_at: "2026-12-02T05:50:00.000Z",
+      user_id: "user-1",
+      profile: null,
+      schedule_slots: [],
+      study_sessions: [
+        {
+          id: "s1",
+          user_id: "user-1",
+          session_date: "2026-12-02",
+          start_time: "07:00",
+          end_time: "08:00",
+          subject: "DSA",
+          topic: "Trees",
+          learning_target: "AVL rotations",
+          learning_resources: "CLRS",
+          planned_minutes: 60,
+          actual_minutes: 60,
+          focus_score: 5,
+          status: "done",
+          started_at: null,
+          ended_at: null,
+          created_at: "",
+          updated_at: "",
+        },
+      ],
+      learning_notes: [],
+      doubts: [],
+      revision_tasks: [],
+    });
+    const downloadSpy = vi.spyOn(exportApi, "triggerTextDownload").mockImplementation(() => {});
+
+    renderWithAuth(
+      makeAuthValue({
+        user: fakeUser,
+        session: fakeSession,
+        profile: {
+          id: "user-1",
+          full_name: "Ravi Kumawat",
+          avatar_url: null,
+          timezone: "Asia/Kolkata",
+          created_at: "2026-12-02T00:00:00Z",
+          updated_at: "2026-12-02T00:00:00Z",
+        },
+      }),
+      ["/settings"],
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Download JSON Backup" }));
+    expect(fetchExportSpy).toHaveBeenCalledWith("user-1");
+    expect(downloadSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/^learnora-backup-.*\.json$/),
+      expect.stringContaining('"schema_version": 2'),
+      "application/json",
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(/Downloaded full backup/i);
+
+    await user.click(screen.getByRole("button", { name: "Export Sessions CSV" }));
+    expect(downloadSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/^learnora-study-sessions-.*\.csv$/),
+      expect.stringContaining("AVL rotations"),
+      "text/csv;charset=utf-8",
+    );
   });
 });
