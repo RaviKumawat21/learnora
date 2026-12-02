@@ -1,33 +1,45 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 
 interface PageHeaderProps {
   title: string;
   description: string;
   badgeText?: string;
+  icon?: LucideIcon;
   actions?: ReactNode;
 }
 
 /**
- * Consistent page header maintaining clear hierarchy without card clutter.
+ * Consistent hero-style page header matching the dark-navy Dashboard visual language.
  */
-export function PageHeader({ title, description, badgeText, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  badgeText,
+  icon: Icon,
+  actions,
+}: PageHeaderProps) {
   return (
-    <div className="mb-6 space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-            {badgeText && <Badge variant="secondary">{badgeText}</Badge>}
+    <section className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/10 p-5 shadow-xs sm:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-3.5">
+          {Icon && (
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+              {badgeText && <Badge variant="violet">{badgeText}</Badge>}
+            </div>
+            <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
           </div>
-          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      <Separator />
-    </div>
+    </section>
   );
 }
 

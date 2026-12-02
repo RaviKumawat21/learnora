@@ -59,13 +59,25 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                 end={to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                    "relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors",
+                    isActive
+                      ? "text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground",
                   )
                 }
               >
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">{shortLabel}</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0 h-0.5 w-8 rounded-full bg-primary"
+                      />
+                    )}
+                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span className="truncate max-w-full">{shortLabel}</span>
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
