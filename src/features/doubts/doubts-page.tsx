@@ -208,8 +208,12 @@ export default function DoubtsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={HelpCircle}
         title="Doubts"
         description="Capture unclear questions, link them to sessions or notes, and record solutions."
+        badgeText={
+          totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "doubt" : "doubts"}` : undefined
+        }
         actions={
           <Button size="sm" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -221,11 +225,11 @@ export default function DoubtsPage() {
       {/* Search & Status Filters */}
       <section
         aria-label="Filter doubts"
-        className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-3"
+        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex-1 space-y-1">
-            <Label htmlFor="doubts-search">Search</Label>
+            <Label htmlFor="doubts-search">Search Questions &amp; Solutions</Label>
             <div className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -333,14 +337,14 @@ export default function DoubtsPage() {
             {doubts.map((doubt) => (
               <li
                 key={doubt.id}
-                className="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-3"
+                className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-primary/40 space-y-4"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 space-y-1.5">
+                  <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <DoubtStatusBadge status={doubt.status} />
-                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-md bg-secondary/70 px-2 py-0.5 text-xs text-muted-foreground">
+                        <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         <span>{format(parseISO(doubt.created_at), "MMM d, yyyy")}</span>
                       </span>
                       {doubt.study_sessions && (
@@ -350,13 +354,13 @@ export default function DoubtsPage() {
                         </Badge>
                       )}
                       {doubt.learning_notes && (
-                        <Badge variant="secondary">
+                        <Badge variant="violet">
                           <BookOpen className="h-3 w-3" aria-hidden="true" />
                           <span>{doubt.learning_notes.title}</span>
                         </Badge>
                       )}
                     </div>
-                    <h2 className="whitespace-pre-wrap text-base font-semibold tracking-tight text-foreground">
+                    <h2 className="whitespace-pre-wrap text-base font-semibold tracking-tight text-foreground sm:text-lg">
                       {doubt.question}
                     </h2>
                   </div>
@@ -402,22 +406,23 @@ export default function DoubtsPage() {
                 </div>
 
                 {doubt.explanation && (
-                  <div className="rounded-lg border border-border/80 bg-background/60 px-3.5 py-2.5">
+                  <div className="rounded-xl border border-border/80 bg-background/70 px-4 py-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       Explanation / Context
                     </p>
-                    <p className="mt-0.5 whitespace-pre-wrap text-sm text-foreground">
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                       {doubt.explanation}
                     </p>
                   </div>
                 )}
 
                 {doubt.solution && (
-                  <div className="rounded-lg bg-accent/60 px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">
-                      Solution
+                  <div className="rounded-xl border border-emerald-500/25 border-l-4 border-l-emerald-500 bg-emerald-500/10 px-4 py-3">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Solution</span>
                     </p>
-                    <p className="mt-0.5 whitespace-pre-wrap text-sm text-foreground">
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                       {doubt.solution}
                     </p>
                   </div>

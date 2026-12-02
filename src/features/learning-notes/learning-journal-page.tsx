@@ -5,10 +5,13 @@ import {
   BookOpen,
   Calendar,
   CheckSquare,
+  Code2,
   HelpCircle,
+  Lightbulb,
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from "lucide-react";
@@ -191,8 +194,12 @@ export default function LearningJournalPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={BookOpen}
         title="Learning Journal"
         description="Chronological learning records capturing concept explanations, key takeaways, and examples."
+        badgeText={
+          totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "note" : "notes"}` : undefined
+        }
         actions={
           <Button size="sm" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -204,8 +211,23 @@ export default function LearningJournalPage() {
       {/* Search & filters */}
       <section
         aria-label="Filter learning notes"
-        className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-3"
+        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
       >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <h2 className="text-sm font-semibold tracking-tight">Search &amp; Filters</h2>
+          </div>
+          {hasActiveFilters && (
+            <Button variant="outline" size="sm" onClick={clearFilters}>
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span>Clear Filters</span>
+            </Button>
+          )}
+        </div>
+
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <Label htmlFor="journal-search">Search</Label>
@@ -267,33 +289,24 @@ export default function LearningJournalPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="w-full space-y-1 sm:max-w-sm">
-            <Label htmlFor="journal-session-filter">Study Session</Label>
-            <Select
-              id="journal-session-filter"
-              value={sessionFilter}
-              onChange={(e) => {
-                setSessionFilter(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All sessions</option>
-              {sessionOptions.map((session) => (
-                <option key={session.id} value={session.id}>
-                  {session.session_date} · {session.subject || "Study"}
-                  {session.topic ? ` — ${session.topic}` : ""}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          {hasActiveFilters && (
-            <Button variant="outline" size="sm" onClick={clearFilters}>
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span>Clear Filters</span>
-            </Button>
-          )}
+        <div className="w-full space-y-1 sm:max-w-sm">
+          <Label htmlFor="journal-session-filter">Study Session</Label>
+          <Select
+            id="journal-session-filter"
+            value={sessionFilter}
+            onChange={(e) => {
+              setSessionFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All sessions</option>
+            {sessionOptions.map((session) => (
+              <option key={session.id} value={session.id}>
+                {session.session_date} · {session.subject || "Study"}
+                {session.topic ? ` — ${session.topic}` : ""}
+              </option>
+            ))}
+          </Select>
         </div>
       </section>
 
@@ -364,26 +377,26 @@ export default function LearningJournalPage() {
               return (
                 <li
                   key={note.id}
-                  className="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-3"
+                  className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-primary/40 space-y-4"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 space-y-1.5">
-                      <h2 className="text-base font-semibold tracking-tight text-foreground">
-                        {note.title}
-                      </h2>
+                    <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-secondary/70 px-2 py-0.5 font-medium text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                           <span>{format(parseISO(note.created_at), "MMM d, yyyy · h:mm a")}</span>
                         </span>
                         {session && (
-                          <Badge variant="secondary">
+                          <Badge variant="violet">
                             {session.subject || "Study"}
                             {session.topic ? ` · ${session.topic}` : ""} (
                             {formatTime12h(session.start_time)})
                           </Badge>
                         )}
                       </div>
+                      <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                        {note.title}
+                      </h2>
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -423,35 +436,37 @@ export default function LearningJournalPage() {
                   </div>
 
                   {note.content && (
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
                       {note.content}
                     </p>
                   )}
 
                   {note.key_takeaway && (
-                    <div className="rounded-lg bg-accent/60 px-3.5 py-2.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">
-                        Key Takeaway
+                    <div className="rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/10 px-4 py-3">
+                      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                        <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Key Takeaway</span>
                       </p>
-                      <p className="mt-0.5 whitespace-pre-wrap text-sm text-foreground">
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                         {note.key_takeaway}
                       </p>
                     </div>
                   )}
 
                   {note.example && (
-                    <div className="rounded-lg border border-border/80 bg-background/60 px-3.5 py-2.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                        Example
+                    <div className="rounded-xl border border-border/80 bg-background/70 px-4 py-3">
+                      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-sky-400">
+                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Example</span>
                       </p>
-                      <p className="mt-0.5 whitespace-pre-wrap text-sm text-foreground">
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                         {note.example}
                       </p>
                     </div>
                   )}
 
                   {linkedDoubts.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
                       <span className="text-xs font-medium text-muted-foreground">
                         Related doubts:
                       </span>

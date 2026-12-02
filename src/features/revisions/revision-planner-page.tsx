@@ -47,6 +47,7 @@ import {
   getLocalDateString,
   shiftDateString,
 } from "@/lib/date/local-date";
+import { cn } from "@/lib/utils";
 import type { RevisionTaskFormValues } from "@/lib/validation/revision";
 import type { RevisionPriority } from "@/types/database";
 
@@ -55,6 +56,17 @@ const VIEW_FILTERS: readonly { value: RevisionViewFilter; label: string }[] = [
   { value: "overdue", label: "Overdue" },
   { value: "upcoming", label: "Due Today & Upcoming" },
   { value: "completed", label: "Completed" },
+];
+
+const BUCKET_SECTIONS: readonly {
+  key: ReturnType<typeof classifyRevisionBucket>;
+  title: string;
+  accentClass: string;
+}[] = [
+  { key: "overdue", title: "Needs Attention (Overdue)", accentClass: "text-destructive" },
+  { key: "due_today", title: "Due Today", accentClass: "text-primary" },
+  { key: "upcoming", title: "Upcoming Schedule", accentClass: "text-sky-400" },
+  { key: "completed", title: "Completed Revisions", accentClass: "text-emerald-400" },
 ];
 
 export default function RevisionPlannerPage() {
@@ -185,8 +197,12 @@ export default function RevisionPlannerPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={CheckSquare}
         title="Revision Planner"
-        description={`Manage due dates and priorities for revision tasks (today: ${formatDisplayDate(todayStr)}).`}
+        description={`Manage due dates and priorities for spaced revision tasks (today: ${formatDisplayDate(todayStr)}).`}
+        badgeText={
+          totalCount > 0 ? `${totalCount} ${totalCount === 1 ? "task" : "tasks"}` : undefined
+        }
         actions={
           <Button size="sm" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -198,7 +214,7 @@ export default function RevisionPlannerPage() {
       {/* Filters */}
       <section
         aria-label="Filter revision tasks"
-        className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-3"
+        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1 sm:col-span-2 lg:col-span-1">
@@ -324,101 +340,134 @@ export default function RevisionPlannerPage() {
           </div>
         </section>
       ) : (
-        <div className="space-y-4">
-          <ul className="space-y-3" aria-label="Revision tasks list">
-            {tasks.map((task) => {
-              const bucket = classifyRevisionBucket(task, todayStr);
+        <div className="space-y-5">
+          {BUCKET_SECTIONS.map((section) => {
+            const groupTasks = tasks.filter(
+              (task) => classifyRevisionBucket(task, todayStr) === section.key,
+            );
+            if (groupTasks.length === 0) return null;
 
-              return (
-                <li
-                  key={task.id}
-                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs lg:flex-row lg:items-center lg:justify-between"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <RevisionStatusBadge status={task.status} bucket={bucket} />
-                      <RevisionPriorityBadge priority={task.priority} />
-                      <Badge variant="outline">
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
-                        <span>
-                          {bucket === "due_today" ? "Due today" : formatDisplayDate(task.due_date)}
-                        </span>
-                      </Badge>
-                      {task.learning_notes && (
-                        <Badge variant="secondary">
-                          <BookOpen className="h-3 w-3" aria-hidden="true" />
-                          <span>{task.learning_notes.title}</span>
-                        </Badge>
-                      )}
-                    </div>
-                    <p
-                      className={
-                        task.status === "completed"
-                          ? "text-base font-medium text-muted-foreground line-through"
-                          : "text-base font-medium text-foreground"
-                      }
-                    >
-                      {task.topic}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant={task.status === "completed" ? "outline" : "default"}
-                      onClick={() => void handleToggleComplete(task)}
-                      disabled={editRevision.isPending}
-                    >
-                      {task.status === "completed" ? (
-                        <>
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Reopen</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Complete</span>
-                        </>
-                      )}
-                    </Button>
-
-                    {task.status !== "completed" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => void handleRescheduleDays(task, 1)}
-                        disabled={editRevision.isPending}
-                        title="Reschedule by +1 day"
-                      >
-                        <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>+1d</span>
-                      </Button>
+            return (
+              <section key={section.key} className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <h2
+                    className={cn(
+                      "text-xs font-semibold uppercase tracking-wider",
+                      section.accentClass,
                     )}
+                  >
+                    {section.title}
+                  </h2>
+                  <Badge variant="outline">{groupTasks.length}</Badge>
+                </div>
 
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => openEditDialog(task)}
-                      aria-label={`Edit ${task.topic}`}
-                      className="h-9 w-9"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
+                <ul className="space-y-3" aria-label={`${section.title} revision tasks`}>
+                  {groupTasks.map((task) => {
+                    const bucket = section.key;
 
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setTaskToDelete(task)}
-                      aria-label={`Delete ${task.topic}`}
-                      className="h-9 w-9 text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                    return (
+                      <li
+                        key={task.id}
+                        className={cn(
+                          "flex flex-col gap-3 rounded-2xl border p-4 shadow-2xs transition-colors lg:flex-row lg:items-center lg:justify-between",
+                          bucket === "overdue" &&
+                            "border-destructive/40 bg-destructive/5 hover:border-destructive/60",
+                          bucket === "due_today" &&
+                            "border-primary/40 bg-primary/5 hover:border-primary/60",
+                          bucket === "upcoming" && "border-border bg-card hover:border-primary/40",
+                          bucket === "completed" && "border-border/70 bg-card/70 opacity-80",
+                        )}
+                      >
+                        <div className="min-w-0 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <RevisionStatusBadge status={task.status} bucket={bucket} />
+                            <RevisionPriorityBadge priority={task.priority} />
+                            <Badge variant="outline">
+                              <Calendar className="h-3 w-3" aria-hidden="true" />
+                              <span>
+                                {bucket === "due_today"
+                                  ? "Due today"
+                                  : formatDisplayDate(task.due_date)}
+                              </span>
+                            </Badge>
+                            {task.learning_notes && (
+                              <Badge variant="violet">
+                                <BookOpen className="h-3 w-3" aria-hidden="true" />
+                                <span>{task.learning_notes.title}</span>
+                              </Badge>
+                            )}
+                          </div>
+                          <p
+                            className={
+                              task.status === "completed"
+                                ? "text-base font-medium text-muted-foreground line-through"
+                                : "text-base font-semibold tracking-tight text-foreground"
+                            }
+                          >
+                            {task.topic}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant={task.status === "completed" ? "outline" : "default"}
+                            onClick={() => void handleToggleComplete(task)}
+                            disabled={editRevision.isPending}
+                          >
+                            {task.status === "completed" ? (
+                              <>
+                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Reopen</span>
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Complete</span>
+                              </>
+                            )}
+                          </Button>
+
+                          {task.status !== "completed" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void handleRescheduleDays(task, 1)}
+                              disabled={editRevision.isPending}
+                              title="Reschedule by +1 day"
+                            >
+                              <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>+1d</span>
+                            </Button>
+                          )}
+
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => openEditDialog(task)}
+                            aria-label={`Edit ${task.topic}`}
+                            className="h-9 w-9"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => setTaskToDelete(task)}
+                            aria-label={`Delete ${task.topic}`}
+                            className="h-9 w-9 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
 
           <PaginationControls
             page={page}
