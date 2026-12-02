@@ -73,19 +73,18 @@ tests/
 3. Verify Row Level Security (RLS) cross-user isolation by running `supabase/tests/rls_verification.sql` in the SQL Editor (executes inside a rolled-back transaction and raises an error if any cross-user leak is detected).
 4. Keep **service_role** keys strictly server-side; only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` belong in frontend env variables.
 
-### 2. Deploy to Cloudflare Pages via GitHub
+### 2. Deploy to Cloudflare Workers via GitHub (`Workers & Pages`)
 
-1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
-2. Select repository **`RaviKumawat21/learnora`** and branch **`main`**.
-3. Configure build settings:
-   - **Framework preset:** `Vite` (or `None`)
+1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Import a repository** and select **`RaviKumawat21/learnora`** (`main` branch).
+2. The repo includes [wrangler.jsonc](./wrangler.jsonc) configured for Static Assets with `"not_found_handling": "single-page-application"`.
+3. Under **Build & Deploy settings**:
    - **Build command:** `pnpm build`
-   - **Build output directory:** `dist`
-4. Add Environment Variables (for both **Production** and **Preview** if desired):
-   - `NODE_VERSION` = `20` (or `22`)
-   - `VITE_SUPABASE_URL` = `<your Supabase project URL>`
-   - `VITE_SUPABASE_ANON_KEY` = `<your Supabase anon public key>`
-5. Click **Save and Deploy**. Cloudflare Pages will publish the app over HTTPS with security and PWA cache headers from `public/_headers`.
+   - **Deploy command:** `npx wrangler deploy`
+4. Open **Settings → Builds → Build variables and secrets** _(do **not** use Runtime Variables, because Vite reads `VITE_*` variables during `pnpm build`)_ and add:
+   - `NODE_VERSION` = `22` (Plaintext)
+   - `VITE_SUPABASE_URL` = `<your Supabase project URL>` (Plaintext — uncheck **Secret**)
+   - `VITE_SUPABASE_ANON_KEY` = `<your Supabase anon/publishable key>` (Plaintext — uncheck **Secret**)
+5. Trigger a fresh build/deploy. Cloudflare will publish the app over HTTPS with SPA routing and headers from `public/_headers`.
 
 ### 3. Configure Supabase Authentication URLs
 
