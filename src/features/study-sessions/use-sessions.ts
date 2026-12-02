@@ -7,7 +7,7 @@ import {
   fetchStudySessionsByDate,
   updateStudySession,
 } from "@/features/study-sessions/sessions-api";
-import { computeElapsedMinutesSince } from "@/lib/date/local-date";
+import { computeElapsedMinutesSince, computeExactElapsedMs } from "@/lib/date/local-date";
 import type { SessionStatus, StudySessionRow } from "@/types/database";
 
 export function sessionsByDateQueryKey(userId: string | undefined, sessionDate: string) {
@@ -114,11 +114,19 @@ export function useStudySessionMutations(sessionDate: string) {
       }
 
       if (item.session) {
+        const priorElapsedMs = computeExactElapsedMs({
+          actualMinutes: item.actualMinutes,
+          startedAt: item.session.started_at,
+          endedAt: item.session.ended_at,
+          status: item.session.status,
+          nowMs,
+        });
+
         const nextStartedAt =
           nextStatus === "in_progress"
             ? item.session.status === "in_progress" && item.session.started_at
               ? item.session.started_at
-              : new Date(nowMs - Math.max(0, item.actualMinutes) * 60_000).toISOString()
+              : new Date(nowMs - priorElapsedMs).toISOString()
             : item.session.started_at;
 
         return updateStudySession({

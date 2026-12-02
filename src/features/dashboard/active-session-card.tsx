@@ -66,6 +66,7 @@ export function ActiveSessionCard({
       plannedMinutes: activeSession.plannedMinutes,
       actualMinutes: activeSession.actualMinutes,
       startedAt: activeSession.session?.started_at,
+      endedAt: activeSession.session?.ended_at,
       status: activeSession.status,
       nowMs,
     });

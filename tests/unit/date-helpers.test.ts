@@ -111,5 +111,17 @@ describe("date and duration helpers", () => {
     expect(overtime.formattedRemaining).toBe("00:00");
     expect(overtime.isOvertime).toBe(true);
     expect(overtime.formattedOvertime).toBe("02:10");
+
+    // Pausing before 1 minute elapses preserves exact seconds via started_at / ended_at
+    const pausedEarly = computeCountdownSnapshot({
+      plannedMinutes: 60,
+      actualMinutes: 0,
+      startedAt: new Date(startedMs).toISOString(),
+      endedAt: new Date(startedMs + 18_000).toISOString(),
+      status: "partial",
+      nowMs: startedMs + 300_000,
+    });
+    expect(pausedEarly.formattedElapsed).toBe("00:18");
+    expect(pausedEarly.formattedRemaining).toBe("59:42");
   });
 });

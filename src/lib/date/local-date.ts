@@ -235,27 +235,55 @@ export interface CountdownSnapshot {
 }
 
 /**
+ * Computes exact elapsed milliseconds for a study block using live/paused timestamps when present,
+ * falling back to manually logged `actualMinutes` when timestamps are absent.
+ */
+export function computeExactElapsedMs(params: {
+  actualMinutes: number;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  status: SessionStatus;
+  nowMs?: number;
+}): number {
+  const fallbackMs = Math.max(0, Math.round(params.actualMinutes) * 60_000);
+  const startMs = params.startedAt ? new Date(params.startedAt).getTime() : Number.NaN;
+
+  if (params.status === "in_progress" && !Number.isNaN(startMs)) {
+    const nowMs = params.nowMs ?? Date.now();
+    return Math.max(fallbackMs, Math.max(0, nowMs - startMs));
+  }
+
+  if (params.status === "partial" && !Number.isNaN(startMs) && params.endedAt) {
+    const endMs = new Date(params.endedAt).getTime();
+    if (!Number.isNaN(endMs) && endMs > startMs) {
+      return Math.max(fallbackMs, endMs - startMs);
+    }
+  }
+
+  return fallbackMs;
+}
+
+/**
  * Computes real-time countdown progress for a study block based on its planned duration,
- * logged minutes, current status, and live start timestamp.
+ * logged minutes, current status, and live start/end timestamps.
  */
 export function computeCountdownSnapshot(params: {
   plannedMinutes: number;
   actualMinutes: number;
   startedAt: string | null | undefined;
+  endedAt?: string | null;
   status: SessionStatus;
   nowMs?: number;
 }): CountdownSnapshot {
   const totalPlannedSeconds = Math.max(0, Math.round(params.plannedMinutes) * 60);
-  const fallbackElapsedSeconds = Math.max(0, Math.round(params.actualMinutes) * 60);
-
-  let elapsedSeconds = fallbackElapsedSeconds;
-  if (params.status === "in_progress" && params.startedAt) {
-    const startMs = new Date(params.startedAt).getTime();
-    if (!Number.isNaN(startMs)) {
-      const nowMs = params.nowMs ?? Date.now();
-      elapsedSeconds = Math.max(fallbackElapsedSeconds, Math.floor((nowMs - startMs) / 1000));
-    }
-  }
+  const elapsedMs = computeExactElapsedMs({
+    actualMinutes: params.actualMinutes,
+    startedAt: params.startedAt,
+    endedAt: params.endedAt,
+    status: params.status,
+    nowMs: params.nowMs,
+  });
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
 
   const remainingSeconds =
     params.status === "done" ? 0 : Math.max(0, totalPlannedSeconds - elapsedSeconds);

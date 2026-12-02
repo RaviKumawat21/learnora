@@ -442,11 +442,13 @@ export default function TodayStudyPage() {
               }
 
               const isRunning = item.status === "in_progress";
+              const isPaused = item.status === "partial";
               const isDone = item.status === "done";
               const countdown = computeCountdownSnapshot({
                 plannedMinutes: item.plannedMinutes,
                 actualMinutes: item.actualMinutes,
                 startedAt: item.session?.started_at,
+                endedAt: item.session?.ended_at,
                 status: item.status,
                 nowMs,
               });
@@ -499,7 +501,9 @@ export default function TodayStudyPage() {
                                 ? countdown.isOvertime
                                   ? `+${countdown.formattedOvertime} overtime`
                                   : `${countdown.formattedRemaining} left`
-                                : countdown.formattedRemaining}
+                                : isPaused
+                                  ? `${countdown.formattedRemaining} paused`
+                                  : countdown.formattedRemaining}
                             </span>
                           </Badge>
                           <Badge variant="outline">
@@ -517,7 +521,7 @@ export default function TodayStudyPage() {
                         {item.session?.topic && (
                           <p className="text-xs text-muted-foreground">{item.session.topic}</p>
                         )}
-                        {isRunning && (
+                        {(isRunning || isPaused) && (
                           <div className="max-w-sm pt-0.5">
                             <div
                               role="progressbar"
@@ -528,7 +532,10 @@ export default function TodayStudyPage() {
                               className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
                             >
                               <div
-                                className="h-full rounded-full bg-primary transition-all duration-300"
+                                className={cn(
+                                  "h-full rounded-full transition-all duration-300",
+                                  isPaused ? "bg-violet-400" : "bg-primary",
+                                )}
                                 style={{ width: `${countdown.progressPct}%` }}
                               />
                             </div>
@@ -598,6 +605,28 @@ export default function TodayStudyPage() {
                           >
                             <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Partial</span>
+                          </Button>
+                        </>
+                      )}
+
+                      {item.status === "partial" && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => void handleQuickStatus(item, "in_progress")}
+                            disabled={isMutating}
+                          >
+                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Resume</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void handleQuickStatus(item, "done")}
+                            disabled={isMutating}
+                          >
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Finish</span>
                           </Button>
                         </>
                       )}

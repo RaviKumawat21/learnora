@@ -89,6 +89,7 @@ export function FullScreenCountdownModal({
     plannedMinutes: item.plannedMinutes,
     actualMinutes: item.actualMinutes,
     startedAt: item.session?.started_at,
+    endedAt: item.session?.ended_at,
     status: item.status,
     nowMs,
   });
@@ -247,11 +248,13 @@ export function FullScreenCountdownModal({
             >
               {item.status === "done"
                 ? "Completed"
-                : countdown.isOvertime
-                  ? "Overtime"
-                  : isRunning
-                    ? "Time Remaining"
-                    : "Planned Duration"}
+                : item.status === "partial"
+                  ? "Paused"
+                  : countdown.isOvertime
+                    ? "Overtime"
+                    : isRunning
+                      ? "Time Remaining"
+                      : "Planned Duration"}
             </span>
             <p
               aria-live="off"

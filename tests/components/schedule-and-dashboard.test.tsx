@@ -282,4 +282,72 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
       within(activeDialog).getByRole("button", { name: "Finish Session" }),
     ).toBeInTheDocument();
   });
+
+  it("preserves exact countdown seconds when paused under 1 minute and allows resuming", async () => {
+    const user = userEvent.setup();
+    const startMs = Date.UTC(2026, 11, 2, 1, 30, 0);
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([
+      {
+        id: "sess-paused",
+        user_id: "user-1",
+        session_date: "2026-12-02",
+        start_time: "07:00:00",
+        end_time: "08:00:00",
+        subject: "Networks",
+        topic: "TCP Congestion",
+        learning_target: "CUBIC vs BBR",
+        learning_resources: "",
+        planned_minutes: 60,
+        actual_minutes: 0,
+        focus_score: null,
+        status: "partial",
+        started_at: new Date(startMs).toISOString(),
+        ended_at: new Date(startMs + 25_000).toISOString(),
+        created_at: "",
+        updated_at: "",
+      },
+    ]);
+    const updateSpy = vi.spyOn(sessionsApi, "updateStudySession").mockResolvedValue({
+      id: "sess-paused",
+      user_id: "user-1",
+      session_date: "2026-12-02",
+      start_time: "07:00:00",
+      end_time: "08:00:00",
+      subject: "Networks",
+      topic: "TCP Congestion",
+      learning_target: "CUBIC vs BBR",
+      learning_resources: "",
+      planned_minutes: 60,
+      actual_minutes: 0,
+      focus_score: null,
+      status: "in_progress",
+      started_at: new Date().toISOString(),
+      ended_at: null,
+      created_at: "",
+      updated_at: "",
+    });
+
+    renderProtectedApp(["/today"]);
+
+    expect(await screen.findByText("59:35 paused")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Resume" }));
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "sess-paused",
+        userId: "user-1",
+        updates: expect.objectContaining({
+          status: "in_progress",
+          ended_at: null,
+        }),
+      }),
+    );
+
+    const passedStartedAt = updateSpy.mock.calls[0]?.[0].updates.started_at;
+    expect(passedStartedAt).toBeTruthy();
+    const backdatedDeltaMs = Date.now() - new Date(passedStartedAt!).getTime();
+    expect(backdatedDeltaMs).toBeGreaterThanOrEqual(24_000);
+    expect(backdatedDeltaMs).toBeLessThan(30_000);
+  });
 });
