@@ -17,6 +17,30 @@ interface AnalyticsChartsProps {
   summary: AnalyticsSummary;
 }
 
+const TOOLTIP_STYLE = {
+  backgroundColor: "var(--popover)",
+  borderColor: "var(--border)",
+  borderRadius: "0.875rem",
+  color: "var(--foreground)",
+  boxShadow: "var(--elevation-4)",
+  fontSize: "12px",
+  padding: "8px 12px",
+} as const;
+
+/** Shared SVG gradient definitions referenced by bar fills. */
+const CHART_GRADIENTS = (
+  <defs>
+    <linearGradient id="lf-bar-primary" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#8b5cf6" />
+      <stop offset="100%" stopColor="#6366f1" />
+    </linearGradient>
+    <linearGradient id="lf-bar-horizontal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stopColor="#6366f1" />
+      <stop offset="100%" stopColor="#38bdf8" />
+    </linearGradient>
+  </defs>
+);
+
 /**
  * Responsive Recharts visualizations for study hours, subject breakdown, and focus trend.
  */
@@ -24,15 +48,13 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {/* Planned vs Actual Study Hours */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-xs lg:col-span-2">
+      <section className="surface p-5 lg:col-span-2">
         <div className="mb-4 flex items-start gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-inset ring-primary/20">
             <BarChart3 className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-base font-semibold tracking-tight">
-              Planned vs. Actual Study Hours
-            </h2>
+            <h2 className="text-base font-bold tracking-tight">Planned vs. Actual Study Hours</h2>
             <p className="text-xs text-muted-foreground">
               Recorded sessions on {summary.daysWithRecords} of {summary.totalDaysInRange} days.
               Days without sessions are shown as missing data rather than active zero-hour blocks.
@@ -41,7 +63,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
         </div>
 
         {summary.daysWithRecords === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-background/40 px-4 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/30 px-4 py-10 text-center">
             <BarChart3 className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
             <p className="mt-2.5 text-sm font-medium text-foreground">
               No study blocks recorded in this period
@@ -58,6 +80,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                 data={summary.dailySeries}
                 margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
               >
+                {CHART_GRADIENTS}
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -72,13 +95,8 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: "var(--accent)", opacity: 0.3 }}
-                  contentStyle={{
-                    backgroundColor: "var(--card)",
-                    borderColor: "var(--border)",
-                    borderRadius: "0.75rem",
-                    color: "var(--foreground)",
-                  }}
+                  cursor={{ fill: "var(--accent)", opacity: 0.5, radius: 8 }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(value, name, item) => {
                     const point = item?.payload as { hasRecordedSession?: boolean } | undefined;
                     if (point && !point.hasRecordedSession) {
@@ -91,10 +109,18 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                 <Bar
                   dataKey="plannedHours"
                   name="Planned (h)"
-                  fill="#475569"
-                  radius={[4, 4, 0, 0]}
+                  fill="#94a3b8"
+                  fillOpacity={0.45}
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={28}
                 />
-                <Bar dataKey="actualHours" name="Actual (h)" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                <Bar
+                  dataKey="actualHours"
+                  name="Actual (h)"
+                  fill="url(#lf-bar-primary)"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={28}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -102,13 +128,13 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
       </section>
 
       {/* Subject-wise Time Distribution */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+      <section className="surface p-5">
         <div className="mb-4 flex items-start gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 ring-1 ring-inset ring-sky-500/20 dark:text-sky-400">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-base font-semibold tracking-tight">Subject-wise Study Time</h2>
+            <h2 className="text-base font-bold tracking-tight">Subject-wise Study Time</h2>
             <p className="text-xs text-muted-foreground">
               Actual hours logged per subject across the selected range.
             </p>
@@ -116,7 +142,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
         </div>
 
         {summary.subjectBreakdown.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-background/40 px-4 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/30 px-4 py-10 text-center">
             <BookOpen className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
             <p className="mt-2.5 text-sm font-medium text-foreground">
               No study sessions logged in this date range yet.
@@ -130,6 +156,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                 layout="vertical"
                 margin={{ top: 4, right: 16, left: 12, bottom: 0 }}
               >
+                {CHART_GRADIENTS}
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
                 <XAxis
                   type="number"
@@ -147,20 +174,16 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: "var(--accent)", opacity: 0.3 }}
-                  contentStyle={{
-                    backgroundColor: "var(--card)",
-                    borderColor: "var(--border)",
-                    borderRadius: "0.75rem",
-                    color: "var(--foreground)",
-                  }}
+                  cursor={{ fill: "var(--accent)", opacity: 0.5, radius: 8 }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(value) => [`${value}h`, "Logged"]}
                 />
                 <Bar
                   dataKey="actualHours"
                   name="Logged Hours"
-                  fill="#6366f1"
-                  radius={[0, 4, 4, 0]}
+                  fill="url(#lf-bar-horizontal)"
+                  radius={[0, 8, 8, 0]}
+                  maxBarSize={22}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -169,13 +192,13 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
       </section>
 
       {/* Focus Rating Trend */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+      <section className="surface p-5">
         <div className="mb-4 flex items-start gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 ring-1 ring-inset ring-violet-500/20 dark:text-violet-300">
             <Activity className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-base font-semibold tracking-tight">Focus Rating Trend</h2>
+            <h2 className="text-base font-bold tracking-tight">Focus Rating Trend</h2>
             <p className="text-xs text-muted-foreground">
               Average daily focus (1–5). Days without rated sessions are omitted rather than shown
               as zero.
@@ -184,7 +207,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
         </div>
 
         {summary.ratedSessionsCount === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-background/40 px-4 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/30 px-4 py-10 text-center">
             <Activity className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
             <p className="mt-2.5 text-sm font-medium text-foreground">
               No focus ratings recorded in this date range yet.
@@ -212,12 +235,7 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   tickLine={false}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--card)",
-                    borderColor: "var(--border)",
-                    borderRadius: "0.75rem",
-                    color: "var(--foreground)",
-                  }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(value) => [`${value} / 5`, "Focus"]}
                 />
                 <Line
@@ -225,8 +243,9 @@ export function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   dataKey="avgFocus"
                   name="Avg Focus"
                   stroke="#8b5cf6"
-                  strokeWidth={2.5}
-                  dot={{ r: 4, fill: "#8b5cf6" }}
+                  strokeWidth={3}
+                  dot={{ r: 4, fill: "var(--card)", stroke: "#8b5cf6", strokeWidth: 2.5 }}
+                  activeDot={{ r: 6, fill: "#8b5cf6", stroke: "var(--card)", strokeWidth: 2 }}
                   connectNulls={false}
                 />
               </LineChart>

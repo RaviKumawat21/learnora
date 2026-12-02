@@ -14,10 +14,7 @@ export const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] transition-opacity",
-      className,
-    )}
+    className={cn("animate-overlay fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm", className)}
     {...props}
   />
 ));
@@ -34,17 +31,17 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed z-50 w-full border border-border bg-card p-6 text-card-foreground shadow-lg focus:outline-none",
+        "fixed z-50 w-full border border-border bg-popover p-6 text-popover-foreground shadow-lg focus:outline-none",
         position === "center"
-          ? "left-1/2 top-1/2 max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl"
-          : "inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]",
+          ? "left-1/2 top-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl data-[state=open]:animate-scale-in"
+          : "inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] data-[state=open]:animate-slide-up before:absolute before:left-1/2 before:top-2.5 before:h-1 before:w-10 before:-translate-x-1/2 before:rounded-full before:bg-border",
         className,
       )}
       {...props}
     >
       {children}
       <DialogPrimitive.Close
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer"
+        className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer"
         aria-label="Close dialog"
       >
         <X className="h-4 w-4" />
@@ -64,7 +61,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-tight tracking-tight", className)}
+    className={cn("text-lg font-bold leading-tight tracking-tight", className)}
     {...props}
   />
 ));

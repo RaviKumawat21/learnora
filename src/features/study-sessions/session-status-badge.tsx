@@ -1,19 +1,19 @@
 import { CheckCircle2, Circle, FastForward, PauseCircle, PlayCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { SessionStatus } from "@/types/database";
 
 const STATUS_META: Record<
   SessionStatus,
   {
     label: string;
-    variant: "outline" | "default" | "secondary" | "violet";
+    variant: BadgeProps["variant"];
     icon: typeof Circle;
   }
 > = {
   not_started: { label: "Not started", variant: "outline", icon: Circle },
   in_progress: { label: "In progress", variant: "default", icon: PlayCircle },
-  done: { label: "Done", variant: "default", icon: CheckCircle2 },
-  partial: { label: "Partial", variant: "violet", icon: PauseCircle },
+  done: { label: "Done", variant: "success", icon: CheckCircle2 },
+  partial: { label: "Partial", variant: "warning", icon: PauseCircle },
   skipped: { label: "Skipped", variant: "secondary", icon: FastForward },
 };
 

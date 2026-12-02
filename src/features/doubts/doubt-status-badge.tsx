@@ -1,14 +1,14 @@
 import { CheckCircle2, Clock, HelpCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { DoubtStatus } from "@/types/database";
 
 const DOUBT_STATUS_META: Record<
   DoubtStatus,
-  { label: string; variant: "violet" | "default" | "secondary"; icon: typeof HelpCircle }
+  { label: string; variant: BadgeProps["variant"]; icon: typeof HelpCircle }
 > = {
-  open: { label: "Open", variant: "violet", icon: HelpCircle },
+  open: { label: "Open", variant: "warning", icon: HelpCircle },
   in_progress: { label: "In progress", variant: "default", icon: Clock },
-  resolved: { label: "Resolved", variant: "secondary", icon: CheckCircle2 },
+  resolved: { label: "Resolved", variant: "success", icon: CheckCircle2 },
 };
 
 /**

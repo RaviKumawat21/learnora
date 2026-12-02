@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/feedback/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatCard } from "@/components/ui/stat-card";
 import { AnalyticsCharts } from "@/features/analytics/analytics-charts";
 import { useStudyAnalytics } from "@/features/analytics/use-analytics";
 import { useAuth } from "@/features/auth/use-auth";
@@ -58,10 +59,7 @@ export default function AnalyticsPage() {
           <Skeleton className="h-72 w-full rounded-xl" />
         </div>
       ) : analyticsQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {analyticsQuery.error instanceof Error
               ? analyticsQuery.error.message
@@ -81,81 +79,54 @@ export default function AnalyticsPage() {
           {/* KPI Summary Cards */}
           <section
             aria-label="Study analytics summary"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
           >
-            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Actual / Planned</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-                  <Clock className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-                {formatMinutesLabel(summary.totalActualMinutes)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                of {formatMinutesLabel(summary.totalPlannedMinutes)} planned
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Completion Rate</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-                {summary.completionRatePct !== null ? `${summary.completionRatePct}%` : "No data"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {summary.completedSessions} of {summary.totalSessions} recorded sessions done
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Average Focus</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-                {summary.averageFocus !== null ? `${summary.averageFocus} / 5` : "Not rated"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Across {summary.ratedSessionsCount} rated{" "}
-                {summary.ratedSessionsCount === 1 ? "session" : "sessions"}
-              </p>
-            </article>
-
-            <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Revisions Done</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <CheckSquare className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-                {summary.revisionStats.completionRatePct !== null
+            <StatCard
+              label="Actual / Planned"
+              icon={Clock}
+              tone="sky"
+              value={formatMinutesLabel(summary.totalActualMinutes)}
+              hint={`of ${formatMinutesLabel(summary.totalPlannedMinutes)} planned`}
+            />
+            <StatCard
+              label="Completion Rate"
+              icon={CheckCircle2}
+              tone="emerald"
+              value={
+                summary.completionRatePct !== null ? `${summary.completionRatePct}%` : "No data"
+              }
+              progressPct={summary.completionRatePct}
+              hint={`${summary.completedSessions} of ${summary.totalSessions} recorded sessions done`}
+            />
+            <StatCard
+              label="Average Focus"
+              icon={Sparkles}
+              tone="violet"
+              value={summary.averageFocus !== null ? `${summary.averageFocus} / 5` : "Not rated"}
+              hint={`Across ${summary.ratedSessionsCount} rated ${summary.ratedSessionsCount === 1 ? "session" : "sessions"}`}
+            />
+            <StatCard
+              label="Revisions Done"
+              icon={CheckSquare}
+              tone="primary"
+              value={
+                summary.revisionStats.completionRatePct !== null
                   ? `${summary.revisionStats.completionRatePct}%`
-                  : "No tasks"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {summary.revisionStats.completed} / {summary.revisionStats.total} completed (
-                {summary.revisionStats.overdue} overdue)
-              </p>
-            </article>
+                  : "No tasks"
+              }
+              progressPct={summary.revisionStats.completionRatePct}
+              hint={`${summary.revisionStats.completed} / ${summary.revisionStats.total} completed (${summary.revisionStats.overdue} overdue)`}
+            />
           </section>
 
           {/* Weekly totals strip */}
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <section className="surface p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-inset ring-current/15">
                   <BarChart3 className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h2 className="text-base font-semibold tracking-tight">Weekly Totals</h2>
+                <h2 className="text-base font-bold tracking-tight">Weekly Totals</h2>
               </div>
               <Badge variant="outline">
                 Days with records: {summary.daysWithRecords} / {summary.totalDaysInRange}
@@ -165,7 +136,7 @@ export default function AnalyticsPage() {
               {summary.weeklySeries.map((week) => (
                 <div
                   key={week.weekLabel}
-                  className="rounded-xl border border-border/80 bg-background/50 px-4 py-3 transition-colors hover:border-primary/35"
+                  className="rounded-xl border border-border/80 bg-background/40 px-4 py-3 transition-all hover:border-primary/30 hover:bg-accent/40"
                 >
                   <p className="text-xs font-medium text-muted-foreground">{week.weekLabel}</p>
                   <p className="mt-1.5 text-sm font-semibold text-foreground">

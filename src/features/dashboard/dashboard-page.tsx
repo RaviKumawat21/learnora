@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Plus,
 } from "lucide-react";
+import { HeroDecor } from "@/components/feedback/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -98,15 +99,16 @@ export default function DashboardPage() {
       {/* Personalized Greeting & Daily Progress Header */}
       <section
         aria-label="Daily greeting and progress"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/10 p-5 shadow-xs sm:p-6"
+        className="surface relative overflow-hidden p-5 sm:p-7"
       >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0 space-y-1.5">
+        <HeroDecor />
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="default">{formatDisplayDate(selectedDate)}</Badge>
               <Badge variant="outline">{timezone}</Badge>
             </div>
-            <p className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <p className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {greeting}, {firstName}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -117,7 +119,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-background/60 p-1">
+            <div className="flex items-center gap-1 rounded-2xl border border-border bg-card/80 p-1 shadow-2xs backdrop-blur">
               <Button
                 variant="ghost"
                 size="icon"
@@ -148,17 +150,23 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="relative mt-5 space-y-3">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span className="text-muted-foreground">Today&apos;s focus progress</span>
+            <span className="font-display text-sm font-bold text-foreground tabular-nums">
+              {dailyProgressPct}% complete
+            </span>
+          </div>
           <div
             role="progressbar"
             aria-valuenow={dailyProgressPct}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Daily study progress"
-            className="h-2 w-full overflow-hidden rounded-full bg-secondary"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-sky-400 transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400 shadow-[0_0_12px_rgb(99_102_241/0.5)] transition-all duration-700 ease-out"
               style={{ width: `${dailyProgressPct}%` }}
             />
           </div>
@@ -166,19 +174,19 @@ export default function DashboardPage() {
           <div className="flex flex-wrap gap-2 pt-1">
             <Button asChild size="sm" variant="outline">
               <Link to="/journal?new=1">
-                <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                <BookOpen className="h-4 w-4 text-sky-500" aria-hidden="true" />
                 <span>Add Learning Note</span>
               </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
               <Link to="/doubts?new=1">
-                <HelpCircle className="h-4 w-4 text-violet-400" aria-hidden="true" />
+                <HelpCircle className="h-4 w-4 text-amber-500" aria-hidden="true" />
                 <span>Add Doubt</span>
               </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
               <Link to="/revision?new=1">
-                <CheckSquare className="h-4 w-4 text-sky-400" aria-hidden="true" />
+                <CheckSquare className="h-4 w-4 text-emerald-500" aria-hidden="true" />
                 <span>Schedule Revision</span>
               </Link>
             </Button>
@@ -189,7 +197,7 @@ export default function DashboardPage() {
       {quickActionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{quickActionError}</span>
@@ -232,13 +240,16 @@ export default function DashboardPage() {
 
       {/* Upcoming Revisions & Recent Learning Notes */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+        <section className="surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold tracking-tight">Upcoming Revisions</h2>
+              <h2 className="text-base font-bold tracking-tight">Upcoming Revisions</h2>
               <p className="text-xs text-muted-foreground">Pending and due revision reminders</p>
             </div>
-            <Link to="/revision" className="text-xs font-medium text-primary hover:underline">
+            <Link
+              to="/revision"
+              className="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+            >
               Open planner
             </Link>
           </div>
@@ -253,7 +264,7 @@ export default function DashboardPage() {
               Could not load revision tasks.
             </p>
           ) : (upcomingRevisionsQuery.data?.length ?? 0) === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-border bg-background/40 p-5 text-center">
+            <div className="mt-4 rounded-2xl border border-dashed border-border bg-secondary/30 p-6 text-center">
               <p className="text-sm font-medium text-foreground">All caught up on revisions</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Schedule a revision task from your Learning Journal or planner.
@@ -274,7 +285,7 @@ export default function DashboardPage() {
                 return (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/50 px-3.5 py-2.5 transition-colors hover:border-border"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/40 px-3.5 py-3 transition-all hover:border-primary/30 hover:bg-accent/40"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">{task.topic}</p>
@@ -290,8 +301,8 @@ export default function DashboardPage() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      {isOverdue && <Badge variant="violet">Overdue</Badge>}
-                      <Badge variant={task.priority === "high" ? "default" : "secondary"}>
+                      {isOverdue && <Badge variant="destructive">Overdue</Badge>}
+                      <Badge variant={task.priority === "high" ? "warning" : "secondary"}>
                         {task.priority}
                       </Badge>
                     </div>
@@ -302,13 +313,16 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+        <section className="surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold tracking-tight">Recent Learning Notes</h2>
+              <h2 className="text-base font-bold tracking-tight">Recent Learning Notes</h2>
               <p className="text-xs text-muted-foreground">Latest takeaways from your journal</p>
             </div>
-            <Link to="/journal" className="text-xs font-medium text-primary hover:underline">
+            <Link
+              to="/journal"
+              className="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+            >
               Open journal
             </Link>
           </div>
@@ -323,7 +337,7 @@ export default function DashboardPage() {
               Could not load recent learning notes.
             </p>
           ) : (recentNotesQuery.data?.length ?? 0) === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-border bg-background/40 p-5 text-center">
+            <div className="mt-4 rounded-2xl border border-dashed border-border bg-secondary/30 p-6 text-center">
               <p className="text-sm font-medium text-foreground">No learning notes yet</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Record concepts and key takeaways after each study session.
@@ -341,7 +355,7 @@ export default function DashboardPage() {
                 <li key={note.id}>
                   <Link
                     to="/journal"
-                    className="block rounded-xl border border-border/80 bg-background/50 px-3.5 py-2.5 transition-colors hover:border-primary/40"
+                    className="block rounded-xl border border-border/80 bg-background/40 px-3.5 py-3 transition-all hover:border-primary/30 hover:bg-accent/40"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-medium text-foreground">{note.title}</p>

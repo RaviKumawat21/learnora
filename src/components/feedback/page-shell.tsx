@@ -21,25 +21,39 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <section className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/10 p-5 shadow-xs sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-start gap-3.5">
+    <section className="surface relative overflow-hidden p-5 sm:p-7">
+      <HeroDecor />
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-4">
           {Icon && (
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-              <Icon className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
+              <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
             </span>
           )}
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{title}</h1>
               {badgeText && <Badge variant="violet">{badgeText}</Badge>}
             </div>
-            <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
           </div>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </section>
+  );
+}
+
+/**
+ * Decorative background for hero panels: soft brand glows over a faint dotted grid.
+ */
+export function HeroDecor() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div className="absolute inset-0 bg-dot-grid [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
+      <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+      <div className="absolute -bottom-28 right-1/4 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
+    </div>
   );
 }
 

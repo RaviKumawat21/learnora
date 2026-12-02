@@ -102,18 +102,20 @@ export default function AuthPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-primary/12 via-violet-soft/10 to-transparent"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+        <div className="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute -right-24 top-1/3 h-[24rem] w-[24rem] rounded-full bg-violet-500/15 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
+      </div>
 
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <GraduationCap className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <span className="text-base font-semibold tracking-tight">LearnFlow</span>
+            <span className="font-display text-lg font-bold tracking-tight">LearnFlow</span>
             <span className="hidden text-xs text-muted-foreground sm:ml-2 sm:inline">
               Daily Study Operating System
             </span>
@@ -128,49 +130,50 @@ export default function AuthPage() {
           <section aria-label="LearnFlow highlights" className="hidden space-y-6 lg:block">
             <Badge variant="violet">Focused Execution · Spaced Revision</Badge>
             <div className="space-y-2.5">
-              <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-                Plan your study blocks. Capture every concept and doubt.
+              <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground xl:text-5xl">
+                Plan your study blocks. <span className="text-brand">Capture every concept</span>{" "}
+                and doubt.
               </h2>
-              <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
+              <p className="max-w-lg text-[15px] leading-relaxed text-muted-foreground">
                 Keep your daily timetable, live focus timer, structured learning journal, unresolved
                 doubts, and spaced revision schedule synced in one distraction-free workspace.
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/80 bg-card/80 p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <div className="surface surface-hover bg-card/80 p-4 backdrop-blur">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/12 text-primary ring-1 ring-inset ring-primary/20">
                   <Clock className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-2.5 text-sm font-medium">Timetable &amp; Focus Timer</p>
+                <p className="mt-3 text-sm font-semibold">Timetable &amp; Focus Timer</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Set per-session targets, track live progress, and compare planned vs. actual
                   hours.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card/80 p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+              <div className="surface surface-hover bg-card/80 p-4 backdrop-blur">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 ring-1 ring-inset ring-sky-500/20 dark:text-sky-400">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-2.5 text-sm font-medium">Journal &amp; Doubts</p>
+                <p className="mt-3 text-sm font-semibold">Journal &amp; Doubts</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Record takeaways and open questions linked directly to your study blocks.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card/80 p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+              <div className="surface surface-hover bg-card/80 p-4 backdrop-blur">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 ring-1 ring-inset ring-emerald-500/20 dark:text-emerald-400">
                   <CheckSquare className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-2.5 text-sm font-medium">Revision Planner</p>
+                <p className="mt-3 text-sm font-semibold">Revision Planner</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Prioritize overdue and upcoming topics so concepts never fade.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card/80 p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
+              <div className="surface surface-hover bg-card/80 p-4 backdrop-blur">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 ring-1 ring-inset ring-violet-500/20 dark:text-violet-300">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-2.5 text-sm font-medium">Private &amp; Offline Ready</p>
+                <p className="mt-3 text-sm font-semibold">Private &amp; Offline Ready</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Per-user Row-Level Security with automatic local draft recovery offline.
                 </p>
@@ -178,9 +181,9 @@ export default function AuthPage() {
             </div>
           </section>
 
-          <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card/95 p-6 shadow-md sm:p-8">
+          <div className="relative mx-auto w-full max-w-md rounded-3xl border border-border bg-card/90 p-6 shadow-lg backdrop-blur-xl sm:p-8">
             <div className="space-y-1.5">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[1.7rem]">
                 {mode === "signin" && "Sign in to LearnFlow"}
                 {mode === "signup" && "Create your account"}
                 {mode === "reset" && "Reset your password"}
@@ -197,7 +200,7 @@ export default function AuthPage() {
             {!isConfigured && configError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{configError}</span>
@@ -207,7 +210,7 @@ export default function AuthPage() {
             {serverError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{serverError}</span>
@@ -217,7 +220,7 @@ export default function AuthPage() {
             {statusMessage && (
               <div
                 role="status"
-                className="mt-4 flex items-start gap-2.5 rounded-lg border border-primary/30 bg-accent p-3 text-sm text-accent-foreground"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-accent p-3 text-sm text-accent-foreground"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{statusMessage}</span>
@@ -273,7 +276,12 @@ export default function AuthPage() {
                   )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting || !isConfigured}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting || !isConfigured}
+                >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   <span>Sign In</span>
                 </Button>
@@ -354,7 +362,12 @@ export default function AuthPage() {
                   )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting || !isConfigured}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting || !isConfigured}
+                >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   <span>Create Account</span>
                 </Button>
@@ -384,7 +397,12 @@ export default function AuthPage() {
                   )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting || !isConfigured}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting || !isConfigured}
+                >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   <span>Send Reset Link</span>
                 </Button>

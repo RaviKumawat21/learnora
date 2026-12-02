@@ -31,6 +31,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatCard } from "@/components/ui/stat-card";
 import { useAuth } from "@/features/auth/use-auth";
 import { ScheduleSlotDialog } from "@/features/schedule/schedule-slot-dialog";
 import { useScheduleMutations, useScheduleSlots } from "@/features/schedule/use-schedule";
@@ -58,13 +59,13 @@ const ACTIVITY_TYPE_META: Record<
   wellness: {
     label: "Wellness",
     badgeClass: "",
-    iconBgClass: "bg-emerald-500/15 text-emerald-400",
+    iconBgClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     icon: Heart,
   },
   break: {
     label: "Break",
     badgeClass: "",
-    iconBgClass: "bg-sky-500/15 text-sky-400",
+    iconBgClass: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
     icon: Coffee,
   },
   other: {
@@ -218,7 +219,7 @@ export default function SchedulePage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -228,51 +229,37 @@ export default function SchedulePage() {
       {/* Timetable Breakdown & Timezone */}
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <section aria-label="Timetable capacity overview" className="grid grid-cols-3 gap-3">
-          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Focused Study</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
-              {formatMinutesLabel(activeStudyMinutes)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Per active day</p>
-          </article>
-
-          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Wellness &amp; Breaks</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-                <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
-              {formatMinutesLabel(activeRestMinutes)}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Excluded from study</p>
-          </article>
-
-          <article className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Active Slots</p>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </div>
-            <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
-              {activeSlots.length} / {slots.length}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Enabled blocks</p>
-          </article>
+          <StatCard
+            size="compact"
+            label="Focused Study"
+            icon={BookOpen}
+            tone="primary"
+            value={formatMinutesLabel(activeStudyMinutes)}
+            hint="Per active day"
+          />
+          <StatCard
+            size="compact"
+            label="Wellness & Breaks"
+            icon={Coffee}
+            tone="emerald"
+            value={formatMinutesLabel(activeRestMinutes)}
+            hint="Excluded from study"
+          />
+          <StatCard
+            size="compact"
+            label="Active Slots"
+            icon={Layers}
+            tone="violet"
+            value={`${activeSlots.length} / ${slots.length}`}
+            hint="Enabled blocks"
+          />
         </section>
 
         {/* Timezone preference card */}
-        <section className="rounded-xl border border-border bg-card p-4 shadow-2xs sm:p-5">
+        <section className="surface p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-inset ring-current/15">
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="space-y-0.5">
@@ -314,10 +301,7 @@ export default function SchedulePage() {
           <Skeleton className="h-20 w-full rounded-xl" />
         </div>
       ) : slotsQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {slotsQuery.error instanceof Error
               ? slotsQuery.error.message
@@ -333,11 +317,11 @@ export default function SchedulePage() {
           </Button>
         </div>
       ) : slots.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <section className="rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center backdrop-blur">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <CalendarClock className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-base font-semibold tracking-tight">No schedule slots yet</h2>
+          <h2 className="mt-4 text-base font-bold tracking-tight">No schedule slots yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             Load the default 6-block study timetable (including wellness and breaks) or add your own
             custom blocks.
@@ -355,10 +339,10 @@ export default function SchedulePage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5">
+        <section className="surface p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold tracking-tight">Daily Timetable Blocks</h2>
+              <h2 className="text-base font-bold tracking-tight">Daily Timetable Blocks</h2>
               <p className="text-xs text-muted-foreground">
                 Reorder blocks, toggle slots active/paused, or adjust study durations.
               </p>

@@ -41,14 +41,14 @@ const THEME_MODES: readonly {
     label: "Light",
     description: "Clean high-contrast daytime palette",
     icon: Sun,
-    swatchClass: "bg-slate-100 text-slate-900 border-slate-300",
+    swatchClass: "bg-[#f5f6fb] border-slate-200 [--sw-card:#ffffff] [--sw-line:#e3e6ef]",
   },
   {
     value: "dark",
     label: "Dark",
     description: "Deep-navy low-glare palette for study",
     icon: Moon,
-    swatchClass: "bg-[#070b17] text-indigo-300 border-indigo-500/40",
+    swatchClass: "bg-[#060913] border-slate-700 [--sw-card:#0c1222] [--sw-line:#1a2338]",
   },
   {
     value: "system",
@@ -56,7 +56,7 @@ const THEME_MODES: readonly {
     description: "Follows your OS appearance setting",
     icon: Monitor,
     swatchClass:
-      "bg-gradient-to-br from-slate-100 via-slate-400 to-[#070b17] text-white border-border",
+      "bg-[linear-gradient(135deg,#f5f6fb_50%,#060913_50%)] border-slate-400/50 [--sw-card:#8b93a7] [--sw-line:#6b7387]",
   },
 ];
 
@@ -126,21 +126,15 @@ export default function SettingsPage() {
       />
 
       {/* Profile Overview */}
-      <section
-        aria-labelledby="profile-heading"
-        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
-      >
+      <section aria-labelledby="profile-heading" className="surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-base font-semibold text-primary ring-1 ring-primary/25">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand font-display text-xl font-bold text-primary-foreground shadow-glow ring-4 ring-primary/15">
               {initial}
             </span>
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2
-                  id="profile-heading"
-                  className="truncate text-base font-semibold tracking-tight"
-                >
+                <h2 id="profile-heading" className="truncate text-base font-bold tracking-tight">
                   {displayName}
                 </h2>
                 <Badge variant="violet">Active Workspace</Badge>
@@ -150,7 +144,10 @@ export default function SettingsPage() {
               )}
               <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                  <Globe
+                    className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"
+                    aria-hidden="true"
+                  />
                   <span>
                     Timezone: <span className="font-medium text-foreground">{activeTimezone}</span>
                   </span>
@@ -173,16 +170,13 @@ export default function SettingsPage() {
       </section>
 
       {/* Appearance */}
-      <section
-        aria-labelledby="appearance-heading"
-        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
-      >
+      <section aria-labelledby="appearance-heading" className="surface p-5 sm:p-6">
         <div className="mb-4 flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-inset ring-current/15">
             <Palette className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 id="appearance-heading" className="text-base font-semibold tracking-tight">
+            <h2 id="appearance-heading" className="text-base font-bold tracking-tight">
               Appearance
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -205,26 +199,37 @@ export default function SettingsPage() {
                 role="radio"
                 aria-checked={selected}
                 className={cn(
-                  "h-auto flex-col items-start gap-2.5 rounded-xl p-4 text-left whitespace-normal transition-all",
-                  selected && "ring-2 ring-primary/40",
+                  "h-auto flex-col items-stretch gap-3 rounded-2xl p-3 text-left whitespace-normal transition-all",
+                  selected && "ring-2 ring-primary/40 ring-offset-2 ring-offset-card",
                 )}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm font-medium">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "relative flex h-20 w-full gap-1.5 overflow-hidden rounded-xl border p-2",
+                    swatchClass,
+                  )}
+                >
+                  <span className="h-full w-1/4 rounded-md bg-[var(--sw-card)]" />
+                  <span className="flex flex-1 flex-col gap-1.5">
+                    <span className="h-3 w-3/4 rounded-sm bg-[linear-gradient(90deg,#6366f1,#8b5cf6)]" />
+                    <span className="flex flex-1 gap-1.5">
+                      <span className="flex-1 rounded-md border border-[var(--sw-line)] bg-[var(--sw-card)]" />
+                      <span className="flex-1 rounded-md border border-[var(--sw-line)] bg-[var(--sw-card)]" />
+                    </span>
+                  </span>
+                </span>
+                <span className="flex w-full items-center justify-between gap-2 px-1">
+                  <span className="flex items-center gap-2 text-sm font-semibold">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{label}</span>
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn("h-4 w-7 rounded-md border", swatchClass)}
-                  />
-                </div>
+                </span>
                 <span
-                  className={
-                    selected
-                      ? "text-xs text-primary-foreground/85"
-                      : "text-xs text-muted-foreground"
-                  }
+                  className={cn(
+                    "-mt-1 px-1 text-xs",
+                    selected ? "text-primary-foreground/85" : "text-muted-foreground",
+                  )}
                 >
                   {description}
                 </span>
@@ -235,17 +240,14 @@ export default function SettingsPage() {
       </section>
 
       {/* Export & Backup */}
-      <section
-        aria-labelledby="export-heading"
-        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 space-y-4"
-      >
+      <section aria-labelledby="export-heading" className="surface p-5 sm:p-6 space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-inset ring-current/15">
               <Download className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="space-y-1">
-              <h2 id="export-heading" className="text-base font-semibold tracking-tight">
+              <h2 id="export-heading" className="text-base font-bold tracking-tight">
                 Data Export &amp; Backup
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -287,7 +289,10 @@ export default function SettingsPage() {
         </div>
 
         {exportSuccess && (
-          <p role="status" className="flex items-center gap-1.5 text-xs text-emerald-400">
+          <p
+            role="status"
+            className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400"
+          >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{exportSuccess}</span>
           </p>
@@ -301,17 +306,14 @@ export default function SettingsPage() {
       </section>
 
       {/* Account & Security */}
-      <section
-        aria-labelledby="account-heading"
-        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
-      >
+      <section aria-labelledby="account-heading" className="surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-current/15">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h2 id="account-heading" className="text-base font-semibold tracking-tight">
+              <h2 id="account-heading" className="text-base font-bold tracking-tight">
                 Account &amp; Session
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">

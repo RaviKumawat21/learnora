@@ -223,10 +223,7 @@ export default function DoubtsPage() {
       />
 
       {/* Search & Status Filters */}
-      <section
-        aria-label="Filter doubts"
-        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
-      >
+      <section aria-label="Filter doubts" className="surface p-4 space-y-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex-1 space-y-1">
             <Label htmlFor="doubts-search">Search Questions &amp; Solutions</Label>
@@ -277,7 +274,7 @@ export default function DoubtsPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -290,10 +287,7 @@ export default function DoubtsPage() {
           <Skeleton className="h-28 w-full rounded-xl" />
         </div>
       ) : doubtsQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {doubtsQuery.error instanceof Error
               ? doubtsQuery.error.message
@@ -309,11 +303,11 @@ export default function DoubtsPage() {
           </Button>
         </div>
       ) : doubts.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <section className="rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center backdrop-blur">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <HelpCircle className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-base font-semibold tracking-tight">
+          <h2 className="mt-4 text-base font-bold tracking-tight">
             {hasActiveFilters ? "No matching doubts" : "No doubts recorded yet"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -335,10 +329,7 @@ export default function DoubtsPage() {
         <div className="space-y-4">
           <ul className="space-y-3" aria-label="Doubts list">
             {doubts.map((doubt) => (
-              <li
-                key={doubt.id}
-                className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-primary/40 space-y-4"
-              >
+              <li key={doubt.id} className="surface surface-hover p-5 space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -360,7 +351,7 @@ export default function DoubtsPage() {
                         </Badge>
                       )}
                     </div>
-                    <h2 className="whitespace-pre-wrap text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                    <h2 className="whitespace-pre-wrap text-base font-bold tracking-tight text-foreground sm:text-lg">
                       {doubt.question}
                     </h2>
                   </div>
@@ -418,7 +409,7 @@ export default function DoubtsPage() {
 
                 {doubt.solution && (
                   <div className="rounded-xl border border-emerald-500/25 border-l-4 border-l-emerald-500 bg-emerald-500/10 px-4 py-3">
-                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-400">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Solution</span>
                     </p>

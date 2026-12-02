@@ -18,7 +18,7 @@ export function PwaUpdateBanner() {
   return (
     <div
       role="status"
-      className="mb-4 flex flex-col gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground sm:flex-row sm:items-center sm:justify-between"
+      className="mb-4 flex flex-col gap-2 rounded-2xl border border-primary/25 bg-accent px-4 py-3 shadow-2xs text-sm text-accent-foreground sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-center gap-2">
         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />

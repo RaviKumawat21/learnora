@@ -52,7 +52,7 @@ export function AppShell() {
       <Dialog open={tabletMenuOpen} onOpenChange={setTabletMenuOpen}>
         <DialogContent
           position="center"
-          className="left-0 top-0 h-full max-w-[17rem] translate-x-0 translate-y-0 rounded-none border-r p-0"
+          className="left-0 top-0 h-full max-h-none max-w-[17rem] translate-x-0 translate-y-0 rounded-none rounded-r-2xl border-r p-0 data-[state=open]:animate-slide-in-left"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>Navigation menu</DialogTitle>
@@ -64,7 +64,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/70 bg-background/70 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             {/* Tablet sidebar trigger */}
             <Button
@@ -79,13 +79,13 @@ export function AppShell() {
 
             {/* Mobile brand mark */}
             <div className="flex items-center gap-2 md:hidden">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-tight sm:text-base">
+              <p className="truncate font-display text-[15px] font-bold tracking-tight sm:text-base">
                 {currentNav.label}
               </p>
               <p className="hidden truncate text-xs text-muted-foreground sm:block">
@@ -98,7 +98,7 @@ export function AppShell() {
             <Button
               size="sm"
               onClick={() => setQuickAddOpen(true)}
-              className="hidden md:inline-flex min-h-10 px-3.5"
+              className="hidden md:inline-flex min-h-10 rounded-xl px-3.5 text-[13px]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Quick Add</span>
@@ -110,11 +110,13 @@ export function AppShell() {
         {/* Main View */}
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 md:pb-10"
         >
           <PwaUpdateBanner />
           <SyncStatusBanner />
-          <Outlet />
+          <div key={location.pathname} className="animate-fade-in-up">
+            <Outlet />
+          </div>
         </main>
       </div>
 

@@ -62,7 +62,7 @@ export function SyncStatusBanner() {
         {syncState === "conflict" && (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3 shadow-2xs backdrop-blur text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function SyncStatusBanner() {
         {syncState === "offline" && (
           <div
             role="status"
-            className="flex flex-col gap-2 rounded-xl border border-border bg-secondary px-4 py-3 text-sm text-secondary-foreground sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 rounded-2xl border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground shadow-2xs sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-2">
               <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function SyncStatusBanner() {
         {syncState === "syncing" && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground"
+            className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-accent px-4 py-3 shadow-2xs text-sm text-accent-foreground"
           >
             <RefreshCw className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
             <span>Syncing {pendingCount} queued change(s) to Supabase...</span>
@@ -112,7 +112,7 @@ export function SyncStatusBanner() {
         {syncState === "error" && (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3 shadow-2xs backdrop-blur text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function SyncStatusBanner() {
         {syncState === "synced" && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground"
+            className="flex items-center gap-2 rounded-2xl border border-success/25 bg-success-soft px-4 py-3 text-sm text-success-soft-foreground shadow-2xs"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>All queued offline changes saved to server.</span>
@@ -158,7 +158,7 @@ export function SyncStatusBanner() {
 
           {activeConflict && (
             <div className="mt-4 space-y-3">
-              <div className="rounded-lg border border-border bg-background/60 p-3">
+              <div className="rounded-xl border border-primary/25 bg-accent/50 p-3.5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                   Your Local Draft
                 </p>
@@ -167,7 +167,7 @@ export function SyncStatusBanner() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-secondary/40 p-3">
+              <div className="rounded-xl border border-border bg-secondary/40 p-3.5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Newer Server Version
                 </p>

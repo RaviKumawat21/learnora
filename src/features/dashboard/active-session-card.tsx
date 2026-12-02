@@ -1,16 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BookMarked,
-  Check,
-  Maximize2,
-  Pause,
-  Play,
-  Radio,
-  Target,
-  Timer,
-} from "lucide-react";
+import { ArrowRight, BookMarked, Check, Maximize2, Pause, Play, Target, Timer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DailyPlanItem } from "@/features/study-sessions/sessions-api";
@@ -75,13 +65,16 @@ export function ActiveSessionCard({
     return (
       <section
         aria-label="Active study session"
-        className="rounded-xl border border-primary/40 bg-gradient-to-br from-primary/12 via-card to-violet-soft/20 p-5 shadow-sm"
+        className="relative overflow-hidden rounded-2xl border border-primary/35 bg-card bg-gradient-to-br from-primary/14 via-card to-violet-500/10 p-5 shadow-md sm:p-6"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">
-                <Radio className="h-3 w-3" aria-hidden="true" />
+              <Badge variant="default" className="border-primary/30 bg-primary/15">
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                </span>
                 <span>Active Session</span>
               </Badge>
               <span className="text-xs font-medium text-muted-foreground">
@@ -101,7 +94,7 @@ export function ActiveSessionCard({
               </Badge>
             </div>
 
-            <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
               {activeSession.session?.subject || activeSession.title}
             </h2>
 
@@ -116,7 +109,10 @@ export function ActiveSessionCard({
                 )}
                 {activeSession.session.learning_resources && (
                   <span className="inline-flex items-center gap-1.5">
-                    <BookMarked className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    <BookMarked
+                      className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"
+                      aria-hidden="true"
+                    />
                     <span>{activeSession.session.learning_resources}</span>
                   </span>
                 )}
@@ -130,10 +126,10 @@ export function ActiveSessionCard({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="Active session progress"
-                className="h-2 w-full overflow-hidden rounded-full bg-secondary"
+                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
               >
                 <div
-                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 shadow-[0_0_12px_rgb(99_102_241/0.5)] transition-all duration-500"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -187,7 +183,7 @@ export function ActiveSessionCard({
     return (
       <section
         aria-label="Next planned study session"
-        className="rounded-xl border border-border bg-card p-5 shadow-2xs"
+        className="surface relative overflow-hidden border-l-4 border-l-primary p-5 sm:p-6"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
@@ -199,7 +195,7 @@ export function ActiveSessionCard({
                 {formatMinutesLabel(nextPendingBlock.plannedMinutes)})
               </span>
             </div>
-            <h2 className="truncate text-base font-semibold tracking-tight text-foreground">
+            <h2 className="truncate text-lg font-bold tracking-tight text-foreground">
               {nextPendingBlock.session?.subject || nextPendingBlock.title}
             </h2>
             {nextPendingBlock.session?.learning_target && (
@@ -239,7 +235,7 @@ export function ActiveSessionCard({
     return (
       <section
         aria-label="Daily study complete"
-        className="rounded-xl border border-primary/30 bg-primary/10 px-5 py-4"
+        className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/12 via-card to-card px-5 py-4 shadow-xs"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>

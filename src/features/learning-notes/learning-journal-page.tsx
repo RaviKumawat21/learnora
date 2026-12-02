@@ -209,16 +209,13 @@ export default function LearningJournalPage() {
       />
 
       {/* Search & filters */}
-      <section
-        aria-label="Filter learning notes"
-        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
-      >
+      <section aria-label="Filter learning notes" className="surface p-4 space-y-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-inset ring-current/15">
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <h2 className="text-sm font-semibold tracking-tight">Search &amp; Filters</h2>
+            <h2 className="text-sm font-bold tracking-tight">Search &amp; Filters</h2>
           </div>
           {hasActiveFilters && (
             <Button variant="outline" size="sm" onClick={clearFilters}>
@@ -313,7 +310,7 @@ export default function LearningJournalPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -326,10 +323,7 @@ export default function LearningJournalPage() {
           <Skeleton className="h-32 w-full rounded-xl" />
         </div>
       ) : notesQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {notesQuery.error instanceof Error
               ? notesQuery.error.message
@@ -345,11 +339,11 @@ export default function LearningJournalPage() {
           </Button>
         </div>
       ) : notes.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <section className="rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center backdrop-blur">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <BookOpen className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-base font-semibold tracking-tight">
+          <h2 className="mt-4 text-base font-bold tracking-tight">
             {hasActiveFilters ? "No matching learning notes" : "No learning notes yet"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -375,10 +369,7 @@ export default function LearningJournalPage() {
               const session = note.study_sessions;
 
               return (
-                <li
-                  key={note.id}
-                  className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-primary/40 space-y-4"
-                >
+                <li key={note.id} className="surface surface-hover p-5 space-y-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -394,7 +385,7 @@ export default function LearningJournalPage() {
                           </Badge>
                         )}
                       </div>
-                      <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                      <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
                         {note.title}
                       </h2>
                     </div>
@@ -455,7 +446,7 @@ export default function LearningJournalPage() {
 
                   {note.example && (
                     <div className="rounded-xl border border-border/80 bg-background/70 px-4 py-3">
-                      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-sky-400">
+                      <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
                         <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Example</span>
                       </p>

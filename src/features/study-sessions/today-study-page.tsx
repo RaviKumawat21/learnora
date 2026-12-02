@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatCard } from "@/components/ui/stat-card";
 import { useAuth } from "@/features/auth/use-auth";
 import { ActiveSessionCard } from "@/features/dashboard/active-session-card";
 import { useScheduleSlots } from "@/features/schedule/use-schedule";
@@ -217,7 +218,7 @@ export default function TodayStudyPage() {
       {/* Date navigation bar */}
       <section
         aria-label="Study date selector"
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5"
+        className="flex flex-col gap-3 surface p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
       >
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -264,70 +265,39 @@ export default function TodayStudyPage() {
       </section>
 
       {/* Daily study KPI summary */}
-      <section aria-label="Selected day summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-muted-foreground">Focused Study Planned</p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-              <Clock className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-            {formatMinutesLabel(totals.plannedStudyMinutes)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Scheduled target</p>
-        </article>
-
-        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-muted-foreground">Study Time Logged</p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <Flame className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-            {formatMinutesLabel(totals.completedStudyMinutes)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Focused time recorded</p>
-        </article>
-
-        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-muted-foreground">Daily Progress</p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-            {completionPct}%
-          </p>
-          <div
-            role="progressbar"
-            aria-valuenow={completionPct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Daily study progress"
-            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-300"
-              style={{ width: `${completionPct}%` }}
-            />
-          </div>
-        </article>
-
-        <article className="rounded-xl border border-border bg-card p-4 shadow-2xs transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-muted-foreground">Completed Study Blocks</p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-soft text-violet-soft-foreground">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </div>
-          <p className="mt-2.5 text-xl font-semibold tracking-tight sm:text-2xl">
-            {totals.completedStudyBlocks} / {totals.totalStudyBlocks}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Blocks finished</p>
-        </article>
+      <section
+        aria-label="Selected day summary"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      >
+        <StatCard
+          label="Focused Study Planned"
+          icon={Clock}
+          tone="sky"
+          value={formatMinutesLabel(totals.plannedStudyMinutes)}
+          hint="Scheduled target"
+        />
+        <StatCard
+          label="Study Time Logged"
+          icon={Flame}
+          tone="primary"
+          value={formatMinutesLabel(totals.completedStudyMinutes)}
+          hint="Focused time recorded"
+        />
+        <StatCard
+          label="Daily Progress"
+          icon={CheckCircle2}
+          tone="emerald"
+          value={`${completionPct}%`}
+          progressPct={completionPct}
+          progressLabel="Daily study progress"
+        />
+        <StatCard
+          label="Completed Study Blocks"
+          icon={Sparkles}
+          tone="violet"
+          value={`${totals.completedStudyBlocks} / ${totals.totalStudyBlocks}`}
+          hint="Blocks finished"
+        />
       </section>
 
       {/* Live timer / completion banner when relevant */}
@@ -348,7 +318,7 @@ export default function TodayStudyPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -362,10 +332,7 @@ export default function TodayStudyPage() {
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
       ) : loadError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {loadError instanceof Error ? loadError.message : "Failed to load daily study data."}
           </p>
@@ -382,11 +349,11 @@ export default function TodayStudyPage() {
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <section className="rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center backdrop-blur">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <Clock className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-base font-semibold tracking-tight">
+          <h2 className="mt-4 text-base font-bold tracking-tight">
             No study blocks planned for this date
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -400,10 +367,10 @@ export default function TodayStudyPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5">
+        <section className="surface p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold tracking-tight">Study Session Timeline</h2>
+              <h2 className="text-base font-bold tracking-tight">Study Session Timeline</h2>
               <p className="text-xs text-muted-foreground">
                 Start blocks to run the live focus timer, set your target &amp; resources, or log
                 quick notes and doubts.
@@ -457,10 +424,10 @@ export default function TodayStudyPage() {
                 <li
                   key={item.key}
                   className={cn(
-                    "flex flex-col gap-3 rounded-xl border p-4 transition-colors",
+                    "flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200",
                     isRunning
-                      ? "border-primary/45 bg-gradient-to-br from-primary/10 via-background/80 to-violet-soft/15 shadow-xs"
-                      : "border-border/80 bg-background/50 hover:border-primary/35",
+                      ? "border-primary/40 bg-gradient-to-br from-primary/12 via-card to-violet-500/8 shadow-md"
+                      : "border-border/80 bg-background/40 hover:border-primary/30 hover:bg-accent/30",
                   )}
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -469,8 +436,10 @@ export default function TodayStudyPage() {
                         aria-hidden="true"
                         className={cn(
                           "mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                          isDone && "border-emerald-500/40 bg-emerald-500/15 text-emerald-400",
-                          isRunning && "border-primary bg-primary/15 text-primary",
+                          isDone &&
+                            "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                          isRunning &&
+                            "border-primary bg-primary/15 text-primary animate-pulse-ring",
                           !isDone &&
                             !isRunning &&
                             "border-border bg-secondary text-muted-foreground",

@@ -16,9 +16,9 @@ interface StudyTimelineProps {
 }
 
 const DOT_STYLES: Record<SessionStatus, string> = {
-  done: "bg-emerald-400 ring-emerald-400/25",
-  in_progress: "bg-primary ring-primary/30",
-  partial: "bg-violet-400 ring-violet-400/25",
+  done: "bg-emerald-500 ring-emerald-500/20",
+  in_progress: "bg-primary ring-primary/30 animate-pulse-ring",
+  partial: "bg-amber-500 ring-amber-500/20",
   skipped: "bg-slate-500 ring-slate-500/20",
   not_started: "bg-muted-foreground/50 ring-border",
 };
@@ -28,15 +28,18 @@ const DOT_STYLES: Record<SessionStatus, string> = {
  */
 export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-2xs">
+    <section className="surface p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold tracking-tight">Study Timeline</h2>
+          <h2 className="text-base font-bold tracking-tight">Study Timeline</h2>
           <p className="text-xs text-muted-foreground">
             Chronological blocks and session states for the selected day
           </p>
         </div>
-        <Link to="/today" className="text-xs font-medium text-primary hover:underline">
+        <Link
+          to="/today"
+          className="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-accent"
+        >
           Manage all
         </Link>
       </div>
@@ -52,8 +55,8 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
           {error instanceof Error ? error.message : "Failed to load daily blocks."}
         </p>
       ) : items.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border bg-background/40 p-6 text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <div className="mt-4 rounded-2xl border border-dashed border-border bg-secondary/30 p-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground ring-1 ring-inset ring-primary/15">
             <CalendarClock className="h-5 w-5" aria-hidden="true" />
           </div>
           <p className="mt-3 text-sm font-medium text-foreground">No blocks scheduled for today</p>
@@ -103,8 +106,8 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
                 className={cn(
                   "relative rounded-xl border px-3.5 py-3 transition-colors",
                   isActive
-                    ? "border-primary/45 bg-primary/10"
-                    : "border-border/80 bg-background/50 hover:border-border",
+                    ? "border-primary/40 bg-gradient-to-r from-primary/12 to-violet-500/5 shadow-xs"
+                    : "border-border/80 bg-background/40 hover:border-primary/25 hover:bg-accent/30",
                 )}
               >
                 <span

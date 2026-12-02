@@ -41,7 +41,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
         type="button"
         onClick={onOpenQuickAdd}
         aria-label="Add study record"
-        className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md transition-transform active:scale-95 hover:bg-primary/90 md:hidden cursor-pointer"
+        className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20 transition-transform active:scale-95 md:hidden cursor-pointer"
       >
         <Plus className="h-5 w-5" aria-hidden="true" />
         <span>Add</span>
@@ -49,9 +49,9 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-border/80 bg-card/80 shadow-lg backdrop-blur-xl md:hidden"
       >
-        <ul className="grid grid-cols-5 items-stretch">
+        <ul className="grid grid-cols-5 items-stretch p-1">
           {MOBILE_PRIMARY_NAV_ITEMS.map(({ id, shortLabel, to, icon: Icon }) => (
             <li key={id} className="min-w-0">
               <NavLink
@@ -59,9 +59,9 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                 end={to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors",
+                    "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors",
                     isActive
-                      ? "text-primary font-semibold"
+                      ? "bg-primary/10 text-primary font-semibold"
                       : "text-muted-foreground hover:text-foreground",
                   )
                 }
@@ -71,7 +71,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 h-0.5 w-8 rounded-full bg-primary"
+                        className="absolute top-0 h-0.5 w-6 rounded-full bg-brand"
                       />
                     )}
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -89,8 +89,10 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
               className={cn(
-                "flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
-                isMoreRouteActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
+                isMoreRouteActive
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <MoreHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -116,13 +118,20 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                   type="button"
                   onClick={() => handleMoreNavigate(to)}
                   className={cn(
-                    "flex min-h-13 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer",
+                    "flex min-h-13 w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors cursor-pointer",
                     active
-                      ? "border-primary/40 bg-accent text-accent-foreground"
-                      : "border-border bg-background/60 text-foreground hover:bg-secondary",
+                      ? "border-primary/30 bg-accent text-accent-foreground"
+                      : "border-border bg-card text-foreground hover:bg-secondary",
                   )}
                 >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span
+                    className={cn(
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                      active ? "bg-brand text-primary-foreground shadow-glow" : "bg-secondary",
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{label}</span>
                     <span className="block truncate text-xs text-muted-foreground">
@@ -139,9 +148,11 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
                 setMoreOpen(false);
                 void signOut();
               }}
-              className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-xl border border-border px-3.5 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 cursor-pointer"
+              className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/5 px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 cursor-pointer"
             >
-              <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10">
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Sign Out</span>
             </button>
           </div>

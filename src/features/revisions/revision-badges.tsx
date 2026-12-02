@@ -7,26 +7,26 @@ import {
   Circle,
   Clock,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { RevisionBucket } from "@/features/revisions/revisions-api";
 import type { RevisionPriority, RevisionStatus } from "@/types/database";
 
 const PRIORITY_META: Record<
   RevisionPriority,
-  { label: string; variant: "outline" | "secondary" | "violet"; icon: typeof ArrowDown }
+  { label: string; variant: BadgeProps["variant"]; icon: typeof ArrowDown }
 > = {
   low: { label: "Low priority", variant: "outline", icon: ArrowDown },
-  medium: { label: "Medium priority", variant: "secondary", icon: ArrowRight },
-  high: { label: "High priority", variant: "violet", icon: ArrowUp },
+  medium: { label: "Medium priority", variant: "info", icon: ArrowRight },
+  high: { label: "High priority", variant: "warning", icon: ArrowUp },
 };
 
 const STATUS_META: Record<
   RevisionStatus,
-  { label: string; variant: "outline" | "default" | "secondary"; icon: typeof Circle }
+  { label: string; variant: BadgeProps["variant"]; icon: typeof Circle }
 > = {
   pending: { label: "Pending", variant: "outline", icon: Circle },
   in_progress: { label: "In progress", variant: "default", icon: Clock },
-  completed: { label: "Completed", variant: "secondary", icon: CheckCircle2 },
+  completed: { label: "Completed", variant: "success", icon: CheckCircle2 },
 };
 
 export function RevisionPriorityBadge({ priority }: { priority: RevisionPriority }) {
@@ -49,7 +49,7 @@ export function RevisionStatusBadge({
 }) {
   if (bucket === "overdue") {
     return (
-      <Badge variant="violet">
+      <Badge variant="destructive">
         <AlertTriangle className="h-3 w-3" aria-hidden="true" />
         <span>Overdue</span>
       </Badge>

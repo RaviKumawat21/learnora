@@ -65,8 +65,12 @@ const BUCKET_SECTIONS: readonly {
 }[] = [
   { key: "overdue", title: "Needs Attention (Overdue)", accentClass: "text-destructive" },
   { key: "due_today", title: "Due Today", accentClass: "text-primary" },
-  { key: "upcoming", title: "Upcoming Schedule", accentClass: "text-sky-400" },
-  { key: "completed", title: "Completed Revisions", accentClass: "text-emerald-400" },
+  { key: "upcoming", title: "Upcoming Schedule", accentClass: "text-sky-600 dark:text-sky-400" },
+  {
+    key: "completed",
+    title: "Completed Revisions",
+    accentClass: "text-emerald-600 dark:text-emerald-400",
+  },
 ];
 
 export default function RevisionPlannerPage() {
@@ -212,10 +216,7 @@ export default function RevisionPlannerPage() {
       />
 
       {/* Filters */}
-      <section
-        aria-label="Filter revision tasks"
-        className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-4 sm:p-5"
-      >
+      <section aria-label="Filter revision tasks" className="surface p-4 space-y-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1 sm:col-span-2 lg:col-span-1">
             <Label htmlFor="revision-search">Search Topic</Label>
@@ -285,7 +286,7 @@ export default function RevisionPlannerPage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+          className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/8 p-3.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -298,10 +299,7 @@ export default function RevisionPlannerPage() {
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
       ) : tasksQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-card p-6 text-center shadow-2xs"
-        >
+        <div role="alert" className="surface border-destructive/30 p-6 text-center">
           <p className="text-sm font-medium text-destructive">
             {tasksQuery.error instanceof Error
               ? tasksQuery.error.message
@@ -317,11 +315,11 @@ export default function RevisionPlannerPage() {
           </Button>
         </div>
       ) : tasks.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <section className="rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center backdrop-blur">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-glow ring-1 ring-inset ring-white/20">
             <CheckSquare className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-base font-semibold tracking-tight">
+          <h2 className="mt-4 text-base font-bold tracking-tight">
             {hasActiveFilters ? "No matching revision tasks" : "No revision tasks scheduled"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -369,13 +367,14 @@ export default function RevisionPlannerPage() {
                       <li
                         key={task.id}
                         className={cn(
-                          "flex flex-col gap-3 rounded-2xl border p-4 shadow-2xs transition-colors lg:flex-row lg:items-center lg:justify-between",
+                          "relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-l-4 bg-card p-4 pl-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm lg:flex-row lg:items-center lg:justify-between",
                           bucket === "overdue" &&
-                            "border-destructive/40 bg-destructive/5 hover:border-destructive/60",
+                            "border-destructive/30 border-l-destructive bg-gradient-to-r from-destructive/8 to-card",
                           bucket === "due_today" &&
-                            "border-primary/40 bg-primary/5 hover:border-primary/60",
-                          bucket === "upcoming" && "border-border bg-card hover:border-primary/40",
-                          bucket === "completed" && "border-border/70 bg-card/70 opacity-80",
+                            "border-primary/30 border-l-primary bg-gradient-to-r from-primary/10 to-card",
+                          bucket === "upcoming" && "border-border border-l-sky-500",
+                          bucket === "completed" &&
+                            "border-border/70 border-l-emerald-500 bg-card/70 opacity-80",
                         )}
                       >
                         <div className="min-w-0 space-y-2">
@@ -401,7 +400,7 @@ export default function RevisionPlannerPage() {
                             className={
                               task.status === "completed"
                                 ? "text-base font-medium text-muted-foreground line-through"
-                                : "text-base font-semibold tracking-tight text-foreground"
+                                : "text-base font-bold tracking-tight text-foreground"
                             }
                           >
                             {task.topic}

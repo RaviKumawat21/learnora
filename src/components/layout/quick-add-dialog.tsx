@@ -20,6 +20,7 @@ const QUICK_ACTIONS = [
     description: "Start or record a focused study block from your schedule.",
     to: "/today",
     icon: Clock,
+    tone: "bg-indigo-500/12 text-indigo-600 ring-indigo-500/20 dark:text-indigo-300",
   },
   {
     id: "note",
@@ -27,6 +28,7 @@ const QUICK_ACTIONS = [
     description: "Capture a concept explanation, key takeaway, and example.",
     to: "/journal",
     icon: BookOpen,
+    tone: "bg-sky-500/12 text-sky-600 ring-sky-500/20 dark:text-sky-400",
   },
   {
     id: "doubt",
@@ -34,6 +36,7 @@ const QUICK_ACTIONS = [
     description: "Save an unclear question to revisit and resolve later.",
     to: "/doubts",
     icon: HelpCircle,
+    tone: "bg-amber-500/12 text-amber-600 ring-amber-500/20 dark:text-amber-400",
   },
   {
     id: "revision",
@@ -41,6 +44,7 @@ const QUICK_ACTIONS = [
     description: "Create a revision task with due date and priority.",
     to: "/revision",
     icon: CheckSquare,
+    tone: "bg-emerald-500/12 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400",
   },
 ] as const;
 
@@ -57,29 +61,30 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent position="center" className="max-w-md">
+      <DialogContent position="center" className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Quick Add</DialogTitle>
-          <DialogDescription>
-            Choose what you want to capture. Interactive forms will connect to Supabase in upcoming
-            phases.
-          </DialogDescription>
+          <DialogDescription>Choose what you want to capture right now.</DialogDescription>
         </DialogHeader>
 
-        <div className="mt-4 grid gap-2">
-          {QUICK_ACTIONS.map(({ id, title, description, to, icon: Icon }) => (
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          {QUICK_ACTIONS.map(({ id, title, description, to, icon: Icon, tone }) => (
             <button
               key={id}
               type="button"
               onClick={() => handleSelect(to)}
-              className="flex min-h-14 w-full items-start gap-3 rounded-xl border border-border bg-background/60 p-3 text-left transition-colors hover:bg-secondary cursor-pointer"
+              className="surface surface-hover group flex min-h-14 w-full flex-row items-center gap-3 rounded-2xl p-3.5 text-left shadow-2xs cursor-pointer sm:flex-col sm:items-start sm:p-4"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <Icon className="h-4 w-4" aria-hidden="true" />
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-110 ${tone}`}
+              >
+                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-foreground">{title}</span>
-                <span className="block text-xs text-muted-foreground">{description}</span>
+                <span className="block text-sm font-semibold text-foreground">{title}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                  {description}
+                </span>
               </span>
             </button>
           ))}
