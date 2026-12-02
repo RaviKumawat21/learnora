@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookMarked, Check, Pause, Play, Radio, Target } from "lucide-react";
+import {
+  ArrowRight,
+  BookMarked,
+  Check,
+  Maximize2,
+  Pause,
+  Play,
+  Radio,
+  Target,
+  Timer,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DailyPlanItem } from "@/features/study-sessions/sessions-api";
 import {
+  computeCountdownSnapshot,
   computeElapsedMinutesSince,
   formatMinutesLabel,
   formatTime12h,
@@ -18,12 +29,13 @@ interface ActiveSessionCardProps {
   totalStudyBlocks: number;
   isMutating: boolean;
   onTransition: (item: DailyPlanItem, nextStatus: SessionStatus) => Promise<void>;
+  onOpenFullScreen?: (item: DailyPlanItem) => void;
   showDetailsLink?: boolean;
   showNextPending?: boolean;
 }
 
 /**
- * Highlights the currently running study session (with live elapsed progress) or the next block to start.
+ * Highlights the currently running study session (with live countdown progress) or the next block to start.
  */
 export function ActiveSessionCard({
   activeSession,
@@ -32,6 +44,7 @@ export function ActiveSessionCard({
   totalStudyBlocks,
   isMutating,
   onTransition,
+  onOpenFullScreen,
   showDetailsLink = true,
   showNextPending = true,
 }: ActiveSessionCardProps) {
@@ -41,7 +54,7 @@ export function ActiveSessionCard({
     if (!activeSession?.session?.started_at) return;
     const timer = window.setInterval(() => {
       setNowMs(Date.now());
-    }, 30_000);
+    }, 1000);
     return () => window.clearInterval(timer);
   }, [activeSession?.session?.started_at]);
 
@@ -49,10 +62,14 @@ export function ActiveSessionCard({
     const elapsedMinutes = activeSession.session?.started_at
       ? computeElapsedMinutesSince(activeSession.session.started_at, nowMs)
       : activeSession.actualMinutes;
-    const progressPct =
-      activeSession.plannedMinutes > 0
-        ? Math.min(100, Math.round((elapsedMinutes / activeSession.plannedMinutes) * 100))
-        : 0;
+    const countdown = computeCountdownSnapshot({
+      plannedMinutes: activeSession.plannedMinutes,
+      actualMinutes: activeSession.actualMinutes,
+      startedAt: activeSession.session?.started_at,
+      status: activeSession.status,
+      nowMs,
+    });
+    const progressPct = countdown.progressPct;
 
     return (
       <section
@@ -69,6 +86,14 @@ export function ActiveSessionCard({
               <span className="text-xs font-medium text-muted-foreground">
                 {formatTime12h(activeSession.startTime)} – {formatTime12h(activeSession.endTime)}
               </span>
+              <Badge variant="outline" className="font-mono tabular-nums">
+                <Timer className="h-3 w-3 text-primary" aria-hidden="true" />
+                <span>
+                  {countdown.isOvertime
+                    ? `+${countdown.formattedOvertime} overtime`
+                    : `${countdown.formattedRemaining} left`}
+                </span>
+              </Badge>
               <Badge variant="outline">
                 {formatMinutesLabel(elapsedMinutes)} /{" "}
                 {formatMinutesLabel(activeSession.plannedMinutes)}
@@ -115,6 +140,17 @@ export function ActiveSessionCard({
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {onOpenFullScreen && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onOpenFullScreen(activeSession)}
+                aria-label={`Full screen countdown for active session ${activeSession.title}`}
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                <span>Full Screen</span>
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={() => void onTransition(activeSession, "done")}
@@ -172,14 +208,27 @@ export function ActiveSessionCard({
             )}
           </div>
 
-          <Button
-            size="sm"
-            onClick={() => void onTransition(nextPendingBlock, "in_progress")}
-            disabled={isMutating}
-          >
-            <Play className="h-4 w-4" aria-hidden="true" />
-            <span>Start {formatTime12h(nextPendingBlock.startTime)} Block</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenFullScreen && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onOpenFullScreen(nextPendingBlock)}
+                aria-label={`Full screen countdown for next session ${nextPendingBlock.title}`}
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                <span>Full Screen</span>
+              </Button>
+            )}
+            <Button
+              size="sm"
+              onClick={() => void onTransition(nextPendingBlock, "in_progress")}
+              disabled={isMutating}
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              <span>Start {formatTime12h(nextPendingBlock.startTime)} Block</span>
+            </Button>
+          </div>
         </div>
       </section>
     );

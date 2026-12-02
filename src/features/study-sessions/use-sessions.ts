@@ -101,28 +101,33 @@ export function useStudySessionMutations(sessionDate: string) {
       const nowIso = new Date(nowMs).toISOString();
 
       let nextActualMinutes = item.actualMinutes;
-      if (nextActualMinutes === 0 && (nextStatus === "done" || nextStatus === "partial")) {
-        const elapsed = item.session?.started_at
-          ? computeElapsedMinutesSince(item.session.started_at, nowMs)
-          : 0;
+      if (nextStatus === "done" || nextStatus === "partial") {
+        const elapsed =
+          item.session?.status === "in_progress" && item.session.started_at
+            ? computeElapsedMinutesSince(item.session.started_at, nowMs)
+            : 0;
         if (elapsed > 0) {
-          nextActualMinutes = elapsed;
-        } else if (nextStatus === "done") {
+          nextActualMinutes = Math.max(nextActualMinutes, elapsed);
+        } else if (nextActualMinutes === 0 && nextStatus === "done") {
           nextActualMinutes = item.plannedMinutes;
         }
       }
 
       if (item.session) {
+        const nextStartedAt =
+          nextStatus === "in_progress"
+            ? item.session.status === "in_progress" && item.session.started_at
+              ? item.session.started_at
+              : new Date(nowMs - Math.max(0, item.actualMinutes) * 60_000).toISOString()
+            : item.session.started_at;
+
         return updateStudySession({
           id: item.session.id,
           userId: user.id,
           updates: {
             status: nextStatus,
             actual_minutes: nextActualMinutes,
-            started_at:
-              nextStatus === "in_progress"
-                ? (item.session.started_at ?? nowIso)
-                : item.session.started_at,
+            started_at: nextStartedAt,
             ended_at: nextStatus === "done" || nextStatus === "partial" ? nowIso : null,
           },
         });

@@ -205,3 +205,83 @@ export function getTimeOfDayGreeting(
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+/**
+ * Formats a non-negative second count as "HH:MM:SS" (>= 1h) or "MM:SS" (< 1h).
+ */
+export function formatCountdownClock(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  if (hours > 0) {
+    return `${String(hours).padStart(2, "0")}:${mm}:${ss}`;
+  }
+  return `${mm}:${ss}`;
+}
+
+export interface CountdownSnapshot {
+  totalPlannedSeconds: number;
+  elapsedSeconds: number;
+  remainingSeconds: number;
+  overtimeSeconds: number;
+  isOvertime: boolean;
+  progressPct: number;
+  formattedRemaining: string;
+  formattedElapsed: string;
+  formattedOvertime: string;
+}
+
+/**
+ * Computes real-time countdown progress for a study block based on its planned duration,
+ * logged minutes, current status, and live start timestamp.
+ */
+export function computeCountdownSnapshot(params: {
+  plannedMinutes: number;
+  actualMinutes: number;
+  startedAt: string | null | undefined;
+  status: SessionStatus;
+  nowMs?: number;
+}): CountdownSnapshot {
+  const totalPlannedSeconds = Math.max(0, Math.round(params.plannedMinutes) * 60);
+  const fallbackElapsedSeconds = Math.max(0, Math.round(params.actualMinutes) * 60);
+
+  let elapsedSeconds = fallbackElapsedSeconds;
+  if (params.status === "in_progress" && params.startedAt) {
+    const startMs = new Date(params.startedAt).getTime();
+    if (!Number.isNaN(startMs)) {
+      const nowMs = params.nowMs ?? Date.now();
+      elapsedSeconds = Math.max(fallbackElapsedSeconds, Math.floor((nowMs - startMs) / 1000));
+    }
+  }
+
+  const remainingSeconds =
+    params.status === "done" ? 0 : Math.max(0, totalPlannedSeconds - elapsedSeconds);
+  const overtimeSeconds =
+    params.status === "in_progress" &&
+    totalPlannedSeconds > 0 &&
+    elapsedSeconds > totalPlannedSeconds
+      ? elapsedSeconds - totalPlannedSeconds
+      : 0;
+  const isOvertime = overtimeSeconds > 0;
+  const progressPct =
+    params.status === "done"
+      ? 100
+      : totalPlannedSeconds > 0
+        ? Math.min(100, Math.round((elapsedSeconds / totalPlannedSeconds) * 100))
+        : 0;
+
+  return {
+    totalPlannedSeconds,
+    elapsedSeconds,
+    remainingSeconds,
+    overtimeSeconds,
+    isOvertime,
+    progressPct,
+    formattedRemaining: formatCountdownClock(remainingSeconds),
+    formattedElapsed: formatCountdownClock(elapsedSeconds),
+    formattedOvertime: formatCountdownClock(overtimeSeconds),
+  };
+}

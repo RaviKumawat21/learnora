@@ -20,6 +20,7 @@ import { StudyTimeline } from "@/features/dashboard/study-timeline";
 import { useDashboardSummaries } from "@/features/dashboard/use-dashboard";
 import { WeeklyComparisonChart } from "@/features/dashboard/weekly-comparison-chart";
 import { useScheduleSlots } from "@/features/schedule/use-schedule";
+import { FullScreenCountdownModal } from "@/features/study-sessions/fullscreen-countdown-modal";
 import { buildDailyPlan } from "@/features/study-sessions/sessions-api";
 import {
   useStudySessionMutations,
@@ -49,10 +50,17 @@ export default function DashboardPage() {
     useDashboardSummaries(selectedDate, todayStr);
 
   const [quickActionError, setQuickActionError] = useState<string | null>(null);
+  const [countdownTargetKey, setCountdownTargetKey] = useState<string | null>(null);
 
   const { items, totals } = useMemo(
     () => buildDailyPlan(slotsQuery.data ?? [], sessionsQuery.data ?? []),
     [slotsQuery.data, sessionsQuery.data],
+  );
+
+  const countdownItem = useMemo(
+    () =>
+      countdownTargetKey ? (items.find((item) => item.key === countdownTargetKey) ?? null) : null,
+    [items, countdownTargetKey],
   );
 
   const studyItems = items.filter((item) => item.countsTowardStudy);
@@ -206,6 +214,7 @@ export default function DashboardPage() {
           totalStudyBlocks={totals.totalStudyBlocks}
           isMutating={transitionStatus.isPending}
           onTransition={handleTransitionSession}
+          onOpenFullScreen={(item) => setCountdownTargetKey(item.key)}
         />
       )}
 
@@ -352,6 +361,13 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
+
+      <FullScreenCountdownModal
+        item={countdownItem}
+        isMutating={transitionStatus.isPending}
+        onClose={() => setCountdownTargetKey(null)}
+        onTransition={handleTransitionSession}
+      />
     </div>
   );
 }

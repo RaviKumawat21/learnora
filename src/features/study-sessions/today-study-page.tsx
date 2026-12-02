@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -13,11 +13,13 @@ import {
   FastForward,
   Flame,
   HelpCircle,
+  Maximize2,
   Pause,
   Pencil,
   Play,
   Plus,
   Sparkles,
+  Timer,
   Trash2,
 } from "lucide-react";
 import { PageHeader } from "@/components/feedback/page-shell";
@@ -28,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/use-auth";
 import { ActiveSessionCard } from "@/features/dashboard/active-session-card";
 import { useScheduleSlots } from "@/features/schedule/use-schedule";
+import { FullScreenCountdownModal } from "@/features/study-sessions/fullscreen-countdown-modal";
 import { SessionGoalInline } from "@/features/study-sessions/session-goal-inline";
 import { SessionStatusBadge } from "@/features/study-sessions/session-status-badge";
 import { type DailyPlanItem, buildDailyPlan } from "@/features/study-sessions/sessions-api";
@@ -41,6 +44,7 @@ import {
 } from "@/features/study-sessions/use-sessions";
 import {
   DEFAULT_TIMEZONE,
+  computeCountdownSnapshot,
   formatDisplayDate,
   formatMinutesLabel,
   formatTime12h,
@@ -64,12 +68,31 @@ export default function TodayStudyPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingDraft, setEditingDraft] = useState<SessionDialogDraft | null>(null);
+  const [countdownTargetKey, setCountdownTargetKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const { items, totals } = useMemo(
     () => buildDailyPlan(slotsQuery.data ?? [], sessionsQuery.data ?? []),
     [slotsQuery.data, sessionsQuery.data],
   );
+
+  const hasRunningSession = items.some(
+    (item) => item.countsTowardStudy && item.status === "in_progress",
+  );
+  const countdownItem = useMemo(
+    () =>
+      countdownTargetKey ? (items.find((item) => item.key === countdownTargetKey) ?? null) : null,
+    [items, countdownTargetKey],
+  );
+
+  useEffect(() => {
+    if (!hasRunningSession) return;
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [hasRunningSession]);
 
   const isLoading = slotsQuery.isLoading || sessionsQuery.isLoading;
   const loadError = slotsQuery.error ?? sessionsQuery.error;
@@ -316,6 +339,7 @@ export default function TodayStudyPage() {
           totalStudyBlocks={totals.totalStudyBlocks}
           isMutating={isMutating}
           onTransition={handleQuickStatus}
+          onOpenFullScreen={(planItem) => setCountdownTargetKey(planItem.key)}
           showDetailsLink={false}
           showNextPending={false}
         />
@@ -419,6 +443,13 @@ export default function TodayStudyPage() {
 
               const isRunning = item.status === "in_progress";
               const isDone = item.status === "done";
+              const countdown = computeCountdownSnapshot({
+                plannedMinutes: item.plannedMinutes,
+                actualMinutes: item.actualMinutes,
+                startedAt: item.session?.started_at,
+                status: item.status,
+                nowMs,
+              });
 
               return (
                 <li
@@ -452,12 +483,25 @@ export default function TodayStudyPage() {
                         )}
                       </span>
 
-                      <div className="min-w-0 space-y-1.5">
+                      <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold text-foreground">
                             {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
                           </span>
                           <SessionStatusBadge status={item.status} />
+                          <Badge
+                            variant={isRunning ? "default" : "outline"}
+                            className="font-mono tabular-nums"
+                          >
+                            <Timer className="h-3 w-3" aria-hidden="true" />
+                            <span>
+                              {isRunning
+                                ? countdown.isOvertime
+                                  ? `+${countdown.formattedOvertime} overtime`
+                                  : `${countdown.formattedRemaining} left`
+                                : countdown.formattedRemaining}
+                            </span>
+                          </Badge>
                           <Badge variant="outline">
                             {formatMinutesLabel(item.actualMinutes)} /{" "}
                             {formatMinutesLabel(item.plannedMinutes)}
@@ -473,10 +517,38 @@ export default function TodayStudyPage() {
                         {item.session?.topic && (
                           <p className="text-xs text-muted-foreground">{item.session.topic}</p>
                         )}
+                        {isRunning && (
+                          <div className="max-w-sm pt-0.5">
+                            <div
+                              role="progressbar"
+                              aria-valuenow={countdown.progressPct}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-label={`${item.title} countdown progress`}
+                              className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+                            >
+                              <div
+                                className="h-full rounded-full bg-primary transition-all duration-300"
+                                style={{ width: `${countdown.progressPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setCountdownTargetKey(item.key)}
+                        aria-label={`Full screen countdown for ${item.title}`}
+                        title="Open full screen countdown"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Full Screen</span>
+                      </Button>
+
                       {item.status === "not_started" && (
                         <>
                           <Button
@@ -592,6 +664,13 @@ export default function TodayStudyPage() {
         isSaving={createSession.isPending || updateSession.isPending}
         errorMessage={actionError}
         onSave={handleSaveDialog}
+      />
+
+      <FullScreenCountdownModal
+        item={countdownItem}
+        isMutating={isMutating}
+        onClose={() => setCountdownTargetKey(null)}
+        onTransition={handleQuickStatus}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { BookMarked, Check, ExternalLink, Loader2, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DailyPlanItem } from "@/features/study-sessions/sessions-api";
+import { extractSafeHttpUrl } from "@/lib/url";
 
 interface SessionGoalInlineProps {
   item: DailyPlanItem;
@@ -11,24 +12,6 @@ interface SessionGoalInlineProps {
     item: DailyPlanItem,
     values: { learning_target: string; learning_resources: string },
   ) => Promise<void>;
-}
-
-/**
- * Extracts a safe http(s) URL if the resources field begins with or is a web URL.
- */
-function extractSafeHttpUrl(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const candidate = trimmed.split(/\s+/)[0] ?? "";
-  try {
-    const parsed = new URL(candidate);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 /**

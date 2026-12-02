@@ -199,9 +199,38 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
         planned_minutes: 60,
       }),
     );
+
+    // Launch Full Screen countdown overlay for the study block
+    await user.click(
+      screen.getByRole("button", { name: "Full screen countdown for Study / mental exercise" }),
+    );
+    const countdownDialog = await screen.findByRole("dialog", {
+      name: "Study / mental exercise",
+    });
+    expect(within(countdownDialog).getByText("01:00:00")).toBeInTheDocument();
+    expect(
+      within(countdownDialog).getByRole("button", { name: "Start Countdown" }),
+    ).toBeInTheDocument();
+
+    await user.click(within(countdownDialog).getByRole("button", { name: "Start Countdown" }));
+    expect(createSessionSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        status: "in_progress",
+        planned_minutes: 60,
+      }),
+    );
+
+    await user.click(
+      within(countdownDialog).getByRole("button", { name: "Close full screen countdown" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "Study / mental exercise" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows personalized greeting, 4 KPI cards, timeline, active session highlight, and weekly empty state", async () => {
+    const user = userEvent.setup();
     vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(sampleSlots);
     vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([
       {
@@ -239,5 +268,18 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
     expect(screen.getByText("50%")).toBeInTheDocument();
     expect(screen.getByText("2 days")).toBeInTheDocument();
     expect(screen.getByText("No study data recorded this week")).toBeInTheDocument();
+
+    // Dashboard active session banner also opens Full Screen countdown with Pause/Finish
+    await user.click(
+      screen.getByRole("button", {
+        name: "Full screen countdown for active session Study / mental exercise",
+      }),
+    );
+    const activeDialog = await screen.findByRole("dialog", { name: "Linear Algebra" });
+    expect(within(activeDialog).getByText("Diagonalization proofs")).toBeInTheDocument();
+    expect(within(activeDialog).getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    expect(
+      within(activeDialog).getByRole("button", { name: "Finish Session" }),
+    ).toBeInTheDocument();
   });
 });
