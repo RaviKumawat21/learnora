@@ -34,7 +34,12 @@ import { useScheduleSlots } from "@/features/schedule/use-schedule";
 import { FullScreenCountdownModal } from "@/features/study-sessions/fullscreen-countdown-modal";
 import { SessionGoalInline } from "@/features/study-sessions/session-goal-inline";
 import { SessionStatusBadge } from "@/features/study-sessions/session-status-badge";
-import { type DailyPlanItem, buildDailyPlan } from "@/features/study-sessions/sessions-api";
+import {
+  type DailyPlanItem,
+  buildDailyPlan,
+  isCurrentTimeWindow,
+  sortDailyPlanForCurrentTime,
+} from "@/features/study-sessions/sessions-api";
 import {
   type SessionDialogDraft,
   StudySessionDialog,
@@ -50,6 +55,7 @@ import {
   formatMinutesLabel,
   formatTime12h,
   getLocalDateString,
+  getLocalTimeMinutes,
   shiftDateString,
 } from "@/lib/date/local-date";
 import { cn } from "@/lib/utils";
@@ -59,7 +65,8 @@ import type { SessionStatus } from "@/types/database";
 export default function TodayStudyPage() {
   const { profile } = useAuth();
   const timezone = profile?.timezone || DEFAULT_TIMEZONE;
-  const todayStr = useMemo(() => getLocalDateString(timezone), [timezone]);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const todayStr = useMemo(() => getLocalDateString(timezone, new Date(nowMs)), [timezone, nowMs]);
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
   const slotsQuery = useScheduleSlots();
@@ -71,11 +78,20 @@ export default function TodayStudyPage() {
   const [editingDraft, setEditingDraft] = useState<SessionDialogDraft | null>(null);
   const [countdownTargetKey, setCountdownTargetKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const { items, totals } = useMemo(
     () => buildDailyPlan(slotsQuery.data ?? [], sessionsQuery.data ?? []),
     [slotsQuery.data, sessionsQuery.data],
+  );
+
+  const isToday = selectedDate === todayStr;
+  const currentTimeMinutes = useMemo(
+    () => getLocalTimeMinutes(timezone, new Date(nowMs)),
+    [timezone, nowMs],
+  );
+  const orderedItems = useMemo(
+    () => (isToday ? sortDailyPlanForCurrentTime(items, currentTimeMinutes) : items),
+    [items, isToday, currentTimeMinutes],
   );
 
   const hasRunningSession = items.some(
@@ -88,12 +104,13 @@ export default function TodayStudyPage() {
   );
 
   useEffect(() => {
-    if (!hasRunningSession) return;
+    if (!hasRunningSession && !isToday) return;
+    const intervalMs = hasRunningSession ? 1000 : 60_000;
     const timer = window.setInterval(() => {
       setNowMs(Date.now());
-    }, 1000);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [hasRunningSession]);
+  }, [hasRunningSession, isToday]);
 
   const isLoading = slotsQuery.isLoading || sessionsQuery.isLoading;
   const loadError = slotsQuery.error ?? sessionsQuery.error;
@@ -372,22 +389,33 @@ export default function TodayStudyPage() {
             <div>
               <h2 className="text-base font-bold tracking-tight">Study Session Timeline</h2>
               <p className="text-xs text-muted-foreground">
-                Start blocks to run the live focus timer, set your target &amp; resources, or log
-                quick notes and doubts.
+                {isToday
+                  ? "Automatically ordered with your current running or upcoming block on top."
+                  : "Start blocks to run the live focus timer, set your target & resources, or log quick notes and doubts."}
               </p>
             </div>
-            <Badge variant="outline">
-              {totals.completedStudyBlocks} of {totals.totalStudyBlocks} study blocks done
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              {isToday && <Badge variant="info">Sorted by current time</Badge>}
+              <Badge variant="outline">
+                {totals.completedStudyBlocks} of {totals.totalStudyBlocks} study blocks done
+              </Badge>
+            </div>
           </div>
 
           <ul className="space-y-3" aria-label="Daily study blocks">
-            {items.map((item) => {
+            {orderedItems.map((item) => {
+              const isInCurrentWindow = isToday && isCurrentTimeWindow(item, currentTimeMinutes);
+
               if (!item.countsTowardStudy) {
                 return (
                   <li
                     key={item.key}
-                    className="flex flex-col gap-2 rounded-xl border border-border/60 bg-secondary/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                    className={cn(
+                      "flex flex-col gap-2 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+                      isInCurrentWindow
+                        ? "border-primary/40 bg-primary/8"
+                        : "border-border/60 bg-secondary/35",
+                    )}
                   >
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
@@ -400,6 +428,7 @@ export default function TodayStudyPage() {
                       <Badge variant="outline">
                         {item.activityType === "wellness" ? "Wellness" : "Break"}
                       </Badge>
+                      {isInCurrentWindow && <Badge variant="default">Now</Badge>}
                     </div>
                     <span className="text-xs text-muted-foreground">
                       Excluded from focused study time
@@ -425,7 +454,7 @@ export default function TodayStudyPage() {
                   key={item.key}
                   className={cn(
                     "flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200",
-                    isRunning
+                    isRunning || isInCurrentWindow
                       ? "border-primary/40 bg-gradient-to-br from-primary/12 via-card to-violet-500/8 shadow-md"
                       : "border-border/80 bg-background/40 hover:border-primary/30 hover:bg-accent/30",
                   )}
@@ -459,6 +488,7 @@ export default function TodayStudyPage() {
                           <span className="text-sm font-semibold text-foreground">
                             {formatTime12h(item.startTime)} – {formatTime12h(item.endTime)}
                           </span>
+                          {isInCurrentWindow && !isRunning && <Badge variant="default">Now</Badge>}
                           <SessionStatusBadge status={item.status} />
                           <Badge
                             variant={isRunning ? "default" : "outline"}

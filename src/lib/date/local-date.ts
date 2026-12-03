@@ -178,6 +178,44 @@ export function computeElapsedMinutesSince(startedAt: string, nowMs: number = Da
   return Math.round((nowMs - startMs) / 60000);
 }
 
+function getLocalClockParts(
+  timezone: string = DEFAULT_TIMEZONE,
+  referenceDate: Date = new Date(),
+): { hour: number; minute: number } {
+  let hour = referenceDate.getHours();
+  let minute = referenceDate.getMinutes();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      hour: "numeric",
+      minute: "numeric",
+      hour12: false,
+    }).formatToParts(referenceDate);
+    const hourVal = Number(parts.find((p) => p.type === "hour")?.value);
+    const minuteVal = Number(parts.find((p) => p.type === "minute")?.value);
+    if (!Number.isNaN(hourVal)) {
+      hour = hourVal % 24;
+    }
+    if (!Number.isNaN(minuteVal) && minuteVal >= 0 && minuteVal <= 59) {
+      minute = minuteVal;
+    }
+  } catch {
+    // Fall back to system clock when timezone is invalid.
+  }
+  return { hour, minute };
+}
+
+/**
+ * Returns minutes since midnight (0–1439) resolved in the user's configured IANA timezone.
+ */
+export function getLocalTimeMinutes(
+  timezone: string = DEFAULT_TIMEZONE,
+  referenceDate: Date = new Date(),
+): number {
+  const { hour, minute } = getLocalClockParts(timezone, referenceDate);
+  return hour * 60 + minute;
+}
+
 /**
  * Returns a localized time-of-day greeting ("Good morning", "Good afternoon", or "Good evening")
  * resolved in the user's configured IANA timezone.
@@ -186,20 +224,7 @@ export function getTimeOfDayGreeting(
   timezone: string = DEFAULT_TIMEZONE,
   referenceDate: Date = new Date(),
 ): string {
-  let hour = referenceDate.getHours();
-  try {
-    const hourStr = new Intl.DateTimeFormat("en-US", {
-      timeZone: timezone,
-      hour: "numeric",
-      hour12: false,
-    }).format(referenceDate);
-    const parsed = Number(hourStr);
-    if (!Number.isNaN(parsed)) {
-      hour = parsed % 24;
-    }
-  } catch {
-    // Fall back to system hour when timezone is invalid.
-  }
+  const { hour } = getLocalClockParts(timezone, referenceDate);
 
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";

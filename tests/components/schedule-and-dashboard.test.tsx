@@ -353,4 +353,54 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
     expect(backdatedDeltaMs).toBeGreaterThanOrEqual(24_000);
     expect(backdatedDeltaMs).toBeLessThan(30_000);
   });
+
+  it("automatically places a currently running later session at the top of Today's Study", async () => {
+    const slots: ScheduleSlotRow[] = [
+      {
+        ...sampleSlots[0],
+        id: "slot-morning",
+        start_time: "07:00:00",
+        end_time: "08:00:00",
+        activity: "Morning Algorithms",
+        sort_order: 1,
+      },
+      {
+        ...sampleSlots[0],
+        id: "slot-night",
+        start_time: "22:00:00",
+        end_time: "23:00:00",
+        activity: "Night System Design",
+        sort_order: 2,
+      },
+    ];
+    vi.spyOn(scheduleApi, "fetchScheduleSlots").mockResolvedValue(slots);
+    vi.spyOn(sessionsApi, "fetchStudySessionsByDate").mockResolvedValue([
+      {
+        id: "sess-night",
+        user_id: "user-1",
+        session_date: TODAY,
+        start_time: "22:00:00",
+        end_time: "23:00:00",
+        subject: "Night System Design",
+        topic: "Sharding",
+        learning_target: "",
+        learning_resources: "",
+        planned_minutes: 60,
+        actual_minutes: 0,
+        focus_score: null,
+        status: "in_progress",
+        started_at: new Date(Date.now() - 60_000).toISOString(),
+        ended_at: null,
+        created_at: "",
+        updated_at: "",
+      },
+    ]);
+
+    renderProtectedApp(["/today"]);
+
+    const list = await screen.findByRole("list", { name: "Daily study blocks" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Night System Design");
+    expect(rows[1]).toHaveTextContent("Morning Algorithms");
+  });
 });

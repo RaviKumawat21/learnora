@@ -1,4 +1,4 @@
-import { computeDurationMinutes, normalizeTimeHHMM } from "@/lib/date/local-date";
+import { computeDurationMinutes, normalizeTimeHHMM, timeToMinutes } from "@/lib/date/local-date";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import type { ScheduleSlotRow, SessionStatus, StudySessionRow } from "@/types/database";
 
@@ -121,6 +121,67 @@ export function buildDailyPlan(
   }
 
   return { items, totals };
+}
+
+/**
+ * Returns true when `nowMinutes` (0–1439) falls inside `[startTime, endTime)` and the block is not completed/skipped.
+ */
+export function isCurrentTimeWindow(item: DailyPlanItem, nowMinutes: number): boolean {
+  if (item.status === "done" || item.status === "skipped") {
+    return false;
+  }
+  const startMin = timeToMinutes(item.startTime);
+  const endMin = timeToMinutes(item.endTime);
+  if (Number.isNaN(startMin) || Number.isNaN(endMin)) {
+    return false;
+  }
+  return nowMinutes >= startMin && nowMinutes < endMin;
+}
+
+function getTodaySortTier(item: DailyPlanItem, nowMinutes: number): number {
+  if (item.status === "in_progress") {
+    return 0;
+  }
+
+  const startMin = timeToMinutes(item.startTime);
+  const endMin = timeToMinutes(item.endTime);
+  const isFinished = item.status === "done" || item.status === "skipped";
+
+  if (!isFinished && !Number.isNaN(startMin) && !Number.isNaN(endMin)) {
+    if (nowMinutes >= startMin && nowMinutes < endMin) {
+      return 1;
+    }
+    if (endMin > nowMinutes) {
+      return 2;
+    }
+  }
+
+  if (!isFinished && item.countsTowardStudy) {
+    return 3;
+  }
+
+  return 4;
+}
+
+/**
+ * Sorts today's events automatically by time with the current running or happening-now block on top,
+ * followed by upcoming blocks in chronological time, unfinished earlier study blocks, and finished items.
+ */
+export function sortDailyPlanForCurrentTime(
+  items: readonly DailyPlanItem[],
+  nowMinutes: number,
+): DailyPlanItem[] {
+  return [...items].sort((a, b) => {
+    const tierDiff = getTodaySortTier(a, nowMinutes) - getTodaySortTier(b, nowMinutes);
+    if (tierDiff !== 0) {
+      return tierDiff;
+    }
+    const startDiff = a.startTime.localeCompare(b.startTime);
+    if (startDiff !== 0) {
+      return startDiff;
+    }
+    return a.endTime.localeCompare(b.endTime);
+  });
 }
 
 export async function fetchStudySessionsByDate(

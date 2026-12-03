@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SessionStatusBadge } from "@/features/study-sessions/session-status-badge";
-import type { DailyPlanItem } from "@/features/study-sessions/sessions-api";
+import { type DailyPlanItem, isCurrentTimeWindow } from "@/features/study-sessions/sessions-api";
 import { formatMinutesLabel, formatTime12h } from "@/lib/date/local-date";
 import { cn } from "@/lib/utils";
 import type { SessionStatus } from "@/types/database";
@@ -13,6 +13,8 @@ interface StudyTimelineProps {
   items: readonly DailyPlanItem[];
   isLoading: boolean;
   error: unknown;
+  isToday?: boolean;
+  currentTimeMinutes?: number;
 }
 
 const DOT_STYLES: Record<SessionStatus, string> = {
@@ -26,14 +28,22 @@ const DOT_STYLES: Record<SessionStatus, string> = {
 /**
  * Vertical study timeline showing today's study blocks, status indicators, and targets.
  */
-export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
+export function StudyTimeline({
+  items,
+  isLoading,
+  error,
+  isToday = false,
+  currentTimeMinutes,
+}: StudyTimelineProps) {
   return (
     <section className="surface p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold tracking-tight">Study Timeline</h2>
           <p className="text-xs text-muted-foreground">
-            Chronological blocks and session states for the selected day
+            {isToday
+              ? "Auto-sorted by time with active & upcoming blocks on top"
+              : "Chronological blocks and session states for the selected day"}
           </p>
         </div>
         <Link
@@ -75,15 +85,26 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
       ) : (
         <ol className="relative mt-5 space-y-3 pl-5 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-border">
           {items.map((item) => {
+            const isInCurrentWindow =
+              isToday &&
+              typeof currentTimeMinutes === "number" &&
+              isCurrentTimeWindow(item, currentTimeMinutes);
+
             if (!item.countsTowardStudy) {
               return (
                 <li
                   key={item.key}
-                  className="relative flex items-center justify-between gap-2 py-1"
+                  className={cn(
+                    "relative flex items-center justify-between gap-2 py-1",
+                    isInCurrentWindow && "rounded-lg bg-primary/8 px-2",
+                  )}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[18px] h-2.5 w-2.5 rounded-full bg-border ring-4 ring-card"
+                    className={cn(
+                      "absolute -left-[18px] h-2.5 w-2.5 rounded-full ring-4 ring-card",
+                      isInCurrentWindow ? "bg-primary" : "bg-border",
+                    )}
                   />
                   <div className="min-w-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span>
@@ -91,9 +112,16 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
                     </span>
                     <span className="font-medium text-secondary-foreground">{item.title}</span>
                   </div>
-                  <Badge variant="outline" className="text-[11px]">
-                    {item.activityType === "wellness" ? "Wellness" : "Break"}
-                  </Badge>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {isInCurrentWindow && (
+                      <Badge variant="default" className="text-[11px]">
+                        Now
+                      </Badge>
+                    )}
+                    <Badge variant="outline" className="text-[11px]">
+                      {item.activityType === "wellness" ? "Wellness" : "Break"}
+                    </Badge>
+                  </div>
                 </li>
               );
             }
@@ -105,7 +133,7 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
                 key={item.key}
                 className={cn(
                   "relative rounded-xl border px-3.5 py-3 transition-colors",
-                  isActive
+                  isActive || isInCurrentWindow
                     ? "border-primary/40 bg-gradient-to-r from-primary/12 to-violet-500/5 shadow-xs"
                     : "border-border/80 bg-background/40 hover:border-primary/25 hover:bg-accent/30",
                 )}
@@ -114,7 +142,9 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
                   aria-hidden="true"
                   className={cn(
                     "absolute -left-[19px] top-4 h-3 w-3 rounded-full ring-4",
-                    DOT_STYLES[item.status],
+                    isInCurrentWindow && item.status === "not_started"
+                      ? "bg-primary ring-primary/30"
+                      : DOT_STYLES[item.status],
                   )}
                 />
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -133,7 +163,14 @@ export function StudyTimeline({ items, isLoading, error }: StudyTimelineProps) {
                       </p>
                     )}
                   </div>
-                  <SessionStatusBadge status={item.status} />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {isInCurrentWindow && !isActive && (
+                      <Badge variant="default" className="text-[11px]">
+                        Now
+                      </Badge>
+                    )}
+                    <SessionStatusBadge status={item.status} />
+                  </div>
                 </div>
               </li>
             );

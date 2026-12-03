@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -22,7 +22,10 @@ import { useDashboardSummaries } from "@/features/dashboard/use-dashboard";
 import { WeeklyComparisonChart } from "@/features/dashboard/weekly-comparison-chart";
 import { useScheduleSlots } from "@/features/schedule/use-schedule";
 import { FullScreenCountdownModal } from "@/features/study-sessions/fullscreen-countdown-modal";
-import { buildDailyPlan } from "@/features/study-sessions/sessions-api";
+import {
+  buildDailyPlan,
+  sortDailyPlanForCurrentTime,
+} from "@/features/study-sessions/sessions-api";
 import {
   useStudySessionMutations,
   useStudySessionsByDate,
@@ -32,6 +35,7 @@ import {
   formatDisplayDate,
   formatMinutesLabel,
   getLocalDateString,
+  getLocalTimeMinutes,
   getTimeOfDayGreeting,
   shiftDateString,
 } from "@/lib/date/local-date";
@@ -41,7 +45,8 @@ import { format, parseISO } from "date-fns";
 export default function DashboardPage() {
   const { user, profile } = useAuth();
   const timezone = profile?.timezone || DEFAULT_TIMEZONE;
-  const todayStr = useMemo(() => getLocalDateString(timezone), [timezone]);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const todayStr = useMemo(() => getLocalDateString(timezone, new Date(nowMs)), [timezone, nowMs]);
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
   const slotsQuery = useScheduleSlots();
@@ -58,13 +63,31 @@ export default function DashboardPage() {
     [slotsQuery.data, sessionsQuery.data],
   );
 
+  const isToday = selectedDate === todayStr;
+  const currentTimeMinutes = useMemo(
+    () => getLocalTimeMinutes(timezone, new Date(nowMs)),
+    [timezone, nowMs],
+  );
+  const orderedItems = useMemo(
+    () => (isToday ? sortDailyPlanForCurrentTime(items, currentTimeMinutes) : items),
+    [items, isToday, currentTimeMinutes],
+  );
+
+  useEffect(() => {
+    if (!isToday) return;
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [isToday]);
+
   const countdownItem = useMemo(
     () =>
       countdownTargetKey ? (items.find((item) => item.key === countdownTargetKey) ?? null) : null,
     [items, countdownTargetKey],
   );
 
-  const studyItems = items.filter((item) => item.countsTowardStudy);
+  const studyItems = orderedItems.filter((item) => item.countsTowardStudy);
   const activeSession = studyItems.find((item) => item.status === "in_progress") ?? null;
   const nextPendingBlock = studyItems.find((item) => item.status === "not_started") ?? null;
 
@@ -228,7 +251,13 @@ export default function DashboardPage() {
 
       {/* Timeline + Weekly Planned vs. Actual Comparison */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <StudyTimeline items={items} isLoading={isDailyLoading} error={dailyError} />
+        <StudyTimeline
+          items={orderedItems}
+          isLoading={isDailyLoading}
+          error={dailyError}
+          isToday={isToday}
+          currentTimeMinutes={currentTimeMinutes}
+        />
 
         <WeeklyComparisonChart
           weeklyDays={weeklyQuery.data ?? []}
