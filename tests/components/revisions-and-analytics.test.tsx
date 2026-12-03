@@ -11,6 +11,10 @@ import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
 import * as doubtsApi from "@/features/doubts/doubts-api";
 import * as revisionsApi from "@/features/revisions/revisions-api";
 import type { RevisionTaskWithNote } from "@/features/revisions/revisions-api";
+import { getLocalDateString, shiftDateString } from "@/lib/date/local-date";
+
+const TODAY = getLocalDateString("Asia/Kolkata");
+const TOMORROW = shiftDateString(TODAY, 1);
 
 // Avoid ResizeObserver issues in jsdom when Recharts ResponsiveContainer mounts
 class ResizeObserverStub {
@@ -25,7 +29,7 @@ const sampleTask: RevisionTaskWithNote = {
   user_id: "user-1",
   learning_note_id: "note-1",
   topic: "Review PostgreSQL Indexes",
-  due_date: "2026-12-02",
+  due_date: TODAY,
   priority: "high",
   status: "pending",
   completed_at: null,
@@ -111,7 +115,7 @@ describe("Revision Planner and Analytics pages", () => {
     expect(updateSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         id: "rev-1",
-        updates: expect.objectContaining({ due_date: "2026-12-03" }),
+        updates: expect.objectContaining({ due_date: TOMORROW }),
       }),
     );
 
@@ -144,7 +148,7 @@ describe("Revision Planner and Analytics pages", () => {
     const user = userEvent.setup();
     const fetchSessionsSpy = vi.spyOn(analyticsApi, "fetchAnalyticsSessions").mockResolvedValue([
       {
-        session_date: "2026-12-02",
+        session_date: TODAY,
         subject: "System Design",
         planned_minutes: 120,
         actual_minutes: 90,
@@ -153,8 +157,8 @@ describe("Revision Planner and Analytics pages", () => {
       },
     ]);
     vi.spyOn(analyticsApi, "fetchAnalyticsRevisions").mockResolvedValue([
-      { due_date: "2026-12-02", status: "completed" },
-      { due_date: "2026-12-03", status: "pending" },
+      { due_date: TODAY, status: "completed" },
+      { due_date: TOMORROW, status: "pending" },
     ]);
 
     renderPage(["/analytics"]);
@@ -169,6 +173,6 @@ describe("Revision Planner and Analytics pages", () => {
     expect(screen.getByText("Days with records: 1 / 7")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "14 days" }));
-    expect(fetchSessionsSpy).toHaveBeenLastCalledWith("user-1", "2026-11-19", "2026-12-02");
+    expect(fetchSessionsSpy).toHaveBeenLastCalledWith("user-1", shiftDateString(TODAY, -13), TODAY);
   });
 });

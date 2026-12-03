@@ -10,7 +10,10 @@ import { AuthContext, type AuthContextValue } from "@/features/auth/use-auth";
 import * as dashboardApi from "@/features/dashboard/dashboard-api";
 import * as scheduleApi from "@/features/schedule/schedule-api";
 import * as sessionsApi from "@/features/study-sessions/sessions-api";
+import { getLocalDateString, shiftDateString } from "@/lib/date/local-date";
 import type { ScheduleSlotRow, StudySessionRow } from "@/types/database";
+
+const TODAY = getLocalDateString("Asia/Kolkata");
 
 const sampleSlots: ScheduleSlotRow[] = [
   {
@@ -254,8 +257,8 @@ describe("Schedule, Today's Study, and Dashboard integration", () => {
       },
     ]);
     vi.spyOn(dashboardApi, "fetchRecentSessionsForStreak").mockResolvedValue([
-      { session_date: "2026-12-01", status: "done", actual_minutes: 45 },
-      { session_date: "2026-11-30", status: "done", actual_minutes: 60 },
+      { session_date: shiftDateString(TODAY, -1), status: "done", actual_minutes: 45 },
+      { session_date: shiftDateString(TODAY, -2), status: "done", actual_minutes: 60 },
     ]);
 
     renderProtectedApp(["/"]);
